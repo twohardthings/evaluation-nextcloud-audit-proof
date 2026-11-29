@@ -33,4 +33,20 @@ for cid, title, ok in cases:
 vr = verify_export(arch)
 record("G9", "Independent verifier accepts the edge-case archive (chain, sizes, pointer replay)",
        "PASS" if not vr["errors"] else "FAIL", {"records": vr["records"], "errors": vr["errors"][:5]})
+# G10: a Redis error reply (WRONGTYPE) must raise in the lock helpers, not read as "no locks"
+import lib
+wk = f"probe-wrongtype-{uuid.uuid4().hex[:6]}/lockfiles/x"
+redis(f"redis-cli rpush '{wk}' v")
+raised = {}
+try:
+    for name, fn in (("get", lambda: lib._redis_cli("get", wk)), ("stale_locks", stale_locks)):
+        try:
+            fn()
+            raised[name] = False
+        except RuntimeError as e:
+            raised[name] = "WRONGTYPE" in str(e)
+finally:
+    redis(f"redis-cli del '{wk}'")
+record("G10", "Redis lock helpers raise on an error reply (WRONGTYPE) instead of treating it as no locks",
+       "PASS" if all(raised.values()) and not stale_locks() else "FAIL", raised)
 json.dump(RESULTS, open("results/edges.json", "w"), indent=1)
