@@ -40,7 +40,7 @@ def verify(root: Path, archive: str, expect=None):
         blob_sizes[b.name] = len(data)
     have = set(blob_hashes.values())
     prev = "0" * 64
-    heads = {}
+    heads = {0: prev}  # genesis: a checkpoint exported from an empty archive is "0:" + zero hash
     live = {}  # path -> (doc, digest, size) as implied by replaying the authenticated log
     for n, (seq, action, doc, path, content, size, p, head) in enumerate(rows, 1):
         if seq != n:

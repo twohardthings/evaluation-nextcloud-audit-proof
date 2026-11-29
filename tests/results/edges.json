@@ -42,7 +42,11 @@
     "first",
     "second",
     "third"
-   ]
+   ],
+   "parent_rmdir_during_stage": "OCA\\EvidenceArchive\\Storage\\CommitFailedException",
+   "parent_rmdir_during_stage_clean": true,
+   "parent_rename_during_stage": "OCA\\EvidenceArchive\\Storage\\CommitFailedException",
+   "parent_rename_during_stage_clean": true
   }
  },
  {
@@ -88,7 +92,11 @@
     "first",
     "second",
     "third"
-   ]
+   ],
+   "parent_rmdir_during_stage": "OCA\\EvidenceArchive\\Storage\\CommitFailedException",
+   "parent_rmdir_during_stage_clean": true,
+   "parent_rename_during_stage": "OCA\\EvidenceArchive\\Storage\\CommitFailedException",
+   "parent_rename_during_stage_clean": true
   }
  },
  {
@@ -134,7 +142,11 @@
     "first",
     "second",
     "third"
-   ]
+   ],
+   "parent_rmdir_during_stage": "OCA\\EvidenceArchive\\Storage\\CommitFailedException",
+   "parent_rmdir_during_stage_clean": true,
+   "parent_rename_during_stage": "OCA\\EvidenceArchive\\Storage\\CommitFailedException",
+   "parent_rename_during_stage_clean": true
   }
  },
  {
@@ -180,7 +192,11 @@
     "first",
     "second",
     "third"
-   ]
+   ],
+   "parent_rmdir_during_stage": "OCA\\EvidenceArchive\\Storage\\CommitFailedException",
+   "parent_rmdir_during_stage_clean": true,
+   "parent_rename_during_stage": "OCA\\EvidenceArchive\\Storage\\CommitFailedException",
+   "parent_rename_during_stage_clean": true
   }
  },
  {
@@ -226,7 +242,11 @@
     "first",
     "second",
     "third"
-   ]
+   ],
+   "parent_rmdir_during_stage": "OCA\\EvidenceArchive\\Storage\\CommitFailedException",
+   "parent_rmdir_during_stage_clean": true,
+   "parent_rename_during_stage": "OCA\\EvidenceArchive\\Storage\\CommitFailedException",
+   "parent_rename_during_stage_clean": true
   }
  },
  {
@@ -272,7 +292,11 @@
     "first",
     "second",
     "third"
-   ]
+   ],
+   "parent_rmdir_during_stage": "OCA\\EvidenceArchive\\Storage\\CommitFailedException",
+   "parent_rmdir_during_stage_clean": true,
+   "parent_rename_during_stage": "OCA\\EvidenceArchive\\Storage\\CommitFailedException",
+   "parent_rename_during_stage_clean": true
   }
  },
  {
@@ -318,7 +342,11 @@
     "first",
     "second",
     "third"
-   ]
+   ],
+   "parent_rmdir_during_stage": "OCA\\EvidenceArchive\\Storage\\CommitFailedException",
+   "parent_rmdir_during_stage_clean": true,
+   "parent_rename_during_stage": "OCA\\EvidenceArchive\\Storage\\CommitFailedException",
+   "parent_rename_during_stage_clean": true
   }
  },
  {
@@ -364,7 +392,61 @@
     "first",
     "second",
     "third"
-   ]
+   ],
+   "parent_rmdir_during_stage": "OCA\\EvidenceArchive\\Storage\\CommitFailedException",
+   "parent_rmdir_during_stage_clean": true,
+   "parent_rename_during_stage": "OCA\\EvidenceArchive\\Storage\\CommitFailedException",
+   "parent_rename_during_stage_clean": true
+  }
+ },
+ {
+  "id": "G7",
+  "title": "A parent removed or renamed while content is staged makes the commit fail, with no record, node or blob left",
+  "verdict": "PASS",
+  "evidence": {
+   "part_name_logged": true,
+   "self_rename_ret": true,
+   "self_rename_no_record": true,
+   "self_rename_still_readable": true,
+   "dir_over_dir_ret": true,
+   "dir_over_dir_log": [
+    [
+     "retract",
+     "dst/old.txt"
+    ],
+    [
+     "rename",
+     "dst/a.txt"
+    ]
+   ],
+   "rename_file_onto_dir": false,
+   "rename_into_own_subtree": false,
+   "rename_onto_ancestor": false,
+   "rename_onto_ancestor_no_record": true,
+   "touch_missing_parent": false,
+   "touch_missing_parent_no_record": true,
+   "copy_onto_dir_ret": false,
+   "copy_onto_dir_no_record": true,
+   "dir_still_dir": true,
+   "dir_self_copy": true,
+   "dir_copy_into_self": false,
+   "dir_copy_onto_ancestor": false,
+   "dir_copies_no_record": true,
+   "dir_etag_stable": true,
+   "dir_etag_changes_on_child_write": true,
+   "root_etag_changes_on_any_write": true,
+   "sibling_etag_unchanged": true,
+   "localfile_gone_after_dir_rename": true,
+   "localfile_gone_after_rmdir": true,
+   "localfile_after_dir_rename_and_rmdir": [
+    "first",
+    "second",
+    "third"
+   ],
+   "parent_rmdir_during_stage": "OCA\\EvidenceArchive\\Storage\\CommitFailedException",
+   "parent_rmdir_during_stage_clean": true,
+   "parent_rename_during_stage": "OCA\\EvidenceArchive\\Storage\\CommitFailedException",
+   "parent_rename_during_stage_clean": true
   }
  },
  {
@@ -410,7 +492,11 @@
     "first",
     "second",
     "third"
-   ]
+   ],
+   "parent_rmdir_during_stage": "OCA\\EvidenceArchive\\Storage\\CommitFailedException",
+   "parent_rmdir_during_stage_clean": true,
+   "parent_rename_during_stage": "OCA\\EvidenceArchive\\Storage\\CommitFailedException",
+   "parent_rename_during_stage_clean": true
   }
  },
  {
@@ -420,6 +506,15 @@
   "evidence": {
    "records": 15,
    "errors": []
+  }
+ },
+ {
+  "id": "G10",
+  "title": "Redis lock helpers raise on an error reply (WRONGTYPE) instead of treating it as no locks",
+  "verdict": "PASS",
+  "evidence": {
+   "get": true,
+   "stale_locks": true
   }
  }
 ]
