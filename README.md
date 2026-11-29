@@ -45,6 +45,7 @@ The technical objective is to make inconsistencies with independently retained e
 | [`docker/`](docker/) | Docker Compose stack and setup script |
 | [`app/evidencearchive/`](app/evidencearchive/) | Experimental Nextcloud app: custom mount provider, logical storage and instrumented comparison wrapper |
 | [`tests/`](tests/) | Python WebDAV end-to-end tests, PHP Node API and storage contract probes, fault injection and browser checks |
+| [`.github/workflows/probe.yml`](.github/workflows/probe.yml) | Optional, manually triggered GitHub Actions run of the full suite |
 | [`tests/results/`](tests/results/) | Recorded JSON results, execution log and Files UI screenshot |
 | [`verifier/verify.py`](verifier/verify.py) | Independent Python verifier for the probe's evidence format |
 
@@ -82,6 +83,10 @@ bash tests/run_all.sh
 ```
 
 The test script runs the full probe suite and writes the results into `tests/results/`. Consult [the recorded log](tests/results/run.log) for the evaluated run; a fresh run may produce different timings and concurrency outcomes.
+
+### Run on GitHub Actions (optional)
+
+[`.github/workflows/probe.yml`](.github/workflows/probe.yml) runs the same `tests/run_all.sh` on a GitHub-hosted Ubuntu runner with the real Docker stack. It is manual only: it never runs on push, pull requests or a schedule, and it is not a required check. Start it from the repository's **Actions** tab (**Run probe suite**, then **Run workflow**, choosing a branch) or with `gh workflow run probe.yml --ref <branch>`. A run takes roughly 10 to 20 minutes. The job summary lists the verdict counts and every non-`PASS` row; the full `tests/results/` directory, plus the container logs, is uploaded as the `probe-results-<run number>` artifact. The run does not commit anything, so the recorded results in the repository stay unchanged. Expected non-`PASS` rows such as D6b are findings, not workflow failures; the job fails only if the suite itself cannot run.
 
 ## Evaluation results
 
