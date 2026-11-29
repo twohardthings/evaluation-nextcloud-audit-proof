@@ -2,7 +2,7 @@
  {
   "id": "F1",
   "title": "Independent Python verifier agrees with PHP producer on every record (incl. unicode names)",
-  "verdict": "FAIL",
+  "verdict": "PASS",
   "evidence": {
    "upload_status": {
     "Beschluss-\u00dc-\u00df.txt": 201,
@@ -10,10 +10,8 @@
     "quote-\"-back\\slash.txt": 400,
     "ls\u2028sep.txt": 201
    },
-   "records": 211,
-   "errors": [
-    "seq 211: head mismatch (path='ls\\u2028sep.txt')"
-   ]
+   "records": 214,
+   "errors": []
   }
  },
  {
@@ -23,7 +21,7 @@
   "evidence": {
    "new_errors": [
     "seq 1: content 2cf24dba5fb0 not found in blob store",
-    "current 'shared-5c0961.txt': blob content altered"
+    "current 'shared-00f342.txt': blob content altered"
    ]
   }
  },
@@ -33,8 +31,8 @@
   "verdict": "PASS",
   "evidence": {
    "new_errors": [
-    "current 'Beschluss-\u00dc-\u00df.txt': pointer ('b0ec4cb61eadb9ef', 'ab5b895b584d6b884794bc7ca493a97772646a5876c6b107541cebfccabd36a0') does not match log replay ('b0ec4cb61eadb9ef', '766718c6d41616d749549c96a1dd8f5d7d20d5e80829d6c72e439e29ccc23a34')",
-    "current 'amount-5c0961.txt': pointer None does not match log replay ('76deb8c0185c1579', '231c117226dfb958e3d923d181a59936929faf40e2d95290bdaf4d8b4c961e72')"
+    "current 'Beschluss-\u00dc-\u00df.txt': pointer ('868157f7b9e68365', 'ab5b895b584d6b884794bc7ca493a97772646a5876c6b107541cebfccabd36a0') does not match log replay ('868157f7b9e68365', '766718c6d41616d749549c96a1dd8f5d7d20d5e80829d6c72e439e29ccc23a34')",
+    "current 'amount-00f342.txt': pointer None does not match log replay ('07ffa64fda7877c9', '231c117226dfb958e3d923d181a59936929faf40e2d95290bdaf4d8b4c961e72')"
    ]
   }
  },
@@ -45,7 +43,7 @@
   "evidence": {
    "internal_check_errors": [],
    "against_external_head": [
-    "external checkpoint seq 211 not in chain (history rewritten or truncated)"
+    "external checkpoint seq 214 not in chain (history rewritten or truncated)"
    ],
    "meaning": "internal chain alone cannot detect a full rewrite; the externally retained head does"
   }

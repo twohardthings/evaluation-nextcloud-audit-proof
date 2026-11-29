@@ -16,7 +16,10 @@ from pathlib import Path
 
 def canon(rec):
     # Mirrors ArchiveStorage::canon(): ksort + json_encode(JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE)
-    return json.dumps(rec, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
+    # PHP escapes U+2028/U+2029 even with JSON_UNESCAPED_UNICODE (unless JSON_UNESCAPED_LINE_TERMINATORS);
+    # a first version of this verifier did not, and rejected valid records (see FINDINGS.md, F1/F1b).
+    s = json.dumps(rec, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return s.replace("\u2028", "\\u2028").replace("\u2029", "\\u2029").encode()
 
 
 def verify(root: Path, archive: str, expect=None):

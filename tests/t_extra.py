@@ -51,14 +51,15 @@ def t_cache_rebuild():
 
 
 def t_preview():
-    png = bytes.fromhex("89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d4944415478da63f8cfc0f01f0005000201"
-                        "e2a8e4610000000049454e44ae426082")
+    png = get("alice", "Nextcloud.png").content  # skeleton file shipped with every new account
     put("alice", f"{M}/img-{run}.png", png)
     fid = prop(propfind("alice", f"{M}/img-{run}.png"), "fileid")
     tid = maxid(A)
     r = S.get(f"{NC}/index.php/core/preview?fileId={fid}&x=32&y=32", auth=auth("bob"))
     tr = [(t["method"], t["extra"]) for t in tracesince(A, tid) if "img-" in t["path"]]
-    record("C6", "Preview generation: does any path expose a mutable physical blob path?", "PASS" if not any(t[0] == "getLocalFile" and "/var/www/archive" in t[1] for t in tr) else "FAIL",
+    exposed = any(t[0] == "getLocalFile" and "/var/www/archive" in t[1] for t in tr)
+    record("C6", "Preview generation: does any path expose a mutable physical blob path?",
+           "INCONCLUSIVE" if r.status_code != 200 else ("FAIL" if exposed else "PASS"),
            {"preview_status": r.status_code, "trace": tr})
 
 

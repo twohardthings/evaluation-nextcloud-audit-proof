@@ -47,7 +47,10 @@ def t_chunked(mount, archive):
         tr = [(t["method"], t["path"][:60]) for t in tracesince(archive, tid)]
         g = get("bob", p)
         okbytes = g.status_code == 200 and sha(g.content) == sha(data)
-        good = len(log) == expect_versions and (okbytes if expect_versions else g.status_code == 404)
+        staged = r0 == 201 and all(200 <= c < 300 for c in st)
+        good = staged and len(log) == expect_versions and (okbytes if expect_versions else g.status_code == 404)
+        if name == "wrong-total-length":
+            good = good and mv is not None and mv.status_code == 400 and "do not sum up" in mv.text
         if expect_versions:
             good = good and log[0]["content"] == sha(data)
         record(f"B6/B7[{mount}] {name}", f"Chunked upload ({name}): expect {expect_versions} version(s)",
@@ -137,9 +140,10 @@ def t_naive():
     r3 = dav("alice", "DELETE", f"NaiveWrapped/del-{run}.txt")
     tdel = [(t["m"]) for t in naive_trace_since(n3)]
     sees = lambda t: any(m in ("writeStream", "fopen", "file_put_contents", "unlink", "rename", "copy") for m in t)
+    ops_ok = r.status_code == 201 and r2.status_code == 201 and r3.status_code == 204
     bypass_in = not sees(tin); bypass_out = not sees(tout); bypass_del = not sees(tdel)
-    record("C3-naive", "Observing wrapper over Local: are moves/deletes seen as writes/unlinks?",
-           "CONFIRMED-RISK" if (bypass_out or bypass_del or bypass_in) else "NOT-REPRODUCED",
+    verdict = "INCONCLUSIVE" if not ops_ok else ("CONFIRMED-RISK" if (bypass_out or bypass_del or bypass_in) else "NOT-REPRODUCED")
+    record("C3-naive", "Observing wrapper over Local: are moves/deletes seen as writes/unlinks?", verdict,
            {"move_in": [r.status_code, tin], "move_out": [r2.status_code, tout], "delete_to_trash": [r3.status_code, tdel]})
 
 

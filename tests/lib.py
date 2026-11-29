@@ -79,6 +79,8 @@ def q(archive, sql):
 def pg(sql):
     r = subprocess.run(COMPOSE + ["exec", "-T", "db", "psql", "-U", "nextcloud", "-At", "-F", "|", "-c", sql],
                        capture_output=True, text=True)
+    if r.returncode != 0:
+        raise RuntimeError(f"psql failed: {r.stderr}")
     return [l.split("|") for l in r.stdout.strip().splitlines() if l]
 
 
@@ -147,6 +149,8 @@ def record(tid, title, verdict, evidence):
 
 def redis(cmd):
     r = subprocess.run(COMPOSE + ["exec", "-T", "redis", "sh", "-c", cmd], capture_output=True, text=True)
+    if r.returncode != 0:
+        raise RuntimeError(f"redis command failed: {r.stderr}")
     return r.stdout
 
 

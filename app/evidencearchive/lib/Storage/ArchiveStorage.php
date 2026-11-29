@@ -173,6 +173,7 @@ class ArchiveStorage extends Common implements IReliableEtagStorage {
 			$pdo->exec('ROLLBACK');
 			throw $e;
 		}
+		$this->removeCachedFile($path);
 		$this->t('commit', $path, ['digest' => $digest, 'size' => $size, 'partial' => $partial]);
 		$this->failpoint('after_commit');
 		return $size;
@@ -226,9 +227,9 @@ class ArchiveStorage extends Common implements IReliableEtagStorage {
 
 	public function opendir(string $path) {
 		$p = self::norm($path);
-		$st = $this->db()->prepare("SELECT path FROM nodes WHERE path<>'' AND path LIKE ? ESCAPE '\\'");
-		$like = ($p === '' ? '' : str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $p) . '/') . '%';
-		$st->execute([$like]);
+		$prefix = $p === '' ? '' : $p . '/';
+		$st = $this->db()->prepare("SELECT path FROM nodes WHERE path<>'' AND substr(path,1,?)=?");
+		$st->execute([mb_strlen($prefix), $prefix]);
 		$names = [];
 		foreach ($st->fetchAll(\PDO::FETCH_COLUMN) as $child) {
 			$rest = $p === '' ? $child : substr($child, strlen($p) + 1);
@@ -358,6 +359,7 @@ class ArchiveStorage extends Common implements IReliableEtagStorage {
 		}
 		$pdo->prepare('DELETE FROM nodes WHERE path=?')->execute([$path]);
 		$pdo->exec('COMMIT');
+		$this->removeCachedFile($path);
 		return true;
 	}
 
@@ -395,6 +397,8 @@ class ArchiveStorage extends Common implements IReliableEtagStorage {
 					->execute([$target, 'file', $doc, $src['blob'], $src['digest'], $src['size'], time(), substr($head, 0, 20)]);
 				$this->failpoint('before_commit');
 				$pdo->exec('COMMIT');
+				$this->removeCachedFile($source);
+				$this->removeCachedFile($target);
 				$this->t('commit', $target, ['via' => 'publish-rename', 'digest' => $src['digest']]);
 				$this->failpoint('after_commit');
 				return true;
@@ -416,6 +420,8 @@ class ArchiveStorage extends Common implements IReliableEtagStorage {
 				$pdo->prepare('UPDATE nodes SET path=?, etag=? WHERE path=?')->execute([$new, $row['etag'], $row['path']]);
 			}
 			$pdo->exec('COMMIT');
+			$this->removeCachedFile($source);
+			$this->removeCachedFile($target);
 			return true;
 		} catch (\Throwable $e) {
 			$pdo->exec('ROLLBACK');
@@ -442,12 +448,34 @@ class ArchiveStorage extends Common implements IReliableEtagStorage {
 		$pdo->prepare('INSERT OR REPLACE INTO nodes (path,type,doc,blob,digest,size,mtime,etag,partial) VALUES (?,?,?,?,?,?,?,?,0)')
 			->execute([$t, 'file', $doc, $src['blob'], $src['digest'], $src['size'], time(), substr($head, 0, 20)]);
 		$pdo->exec('COMMIT');
+		$this->removeCachedFile($t);
 		return true;
 	}
 
 	public function copyFromStorage(IStorage $sourceStorage, string $sourceInternalPath, string $targetInternalPath, bool $preserveMtime = false): bool {
 		$this->t('copyFromStorage', $targetInternalPath, ['from' => $sourceStorage->getId() . ':' . $sourceInternalPath]);
-		return parent::copyFromStorage($sourceStorage, $sourceInternalPath, $targetInternalPath, $preserveMtime);
+		if ($sourceStorage === $this || $sourceStorage->is_dir($sourceInternalPath)) {
+			return parent::copyFromStorage($sourceStorage, $sourceInternalPath, $targetInternalPath, $preserveMtime);
+		}
+		// Common::copyFromStorage() unlinks the target when the copy fails. Here a failed commit leaves the
+		// old version untouched, so unlinking would record a retraction of a document that never changed.
+		$source = $sourceStorage->fopen($sourceInternalPath, 'r');
+		if (!$source) {
+			return false;
+		}
+		try {
+			$this->writeStream($targetInternalPath, $source);
+		} catch (\OCP\Files\NotPermittedException $e) {
+			throw new \OCP\Files\ForbiddenException($e->getMessage(), false, $e);
+		} catch (\Exception $e) {
+			$this->t('copyFromStorage_failed', $targetInternalPath, ['e' => $e->getMessage()]);
+			return false;
+		}
+		if ($preserveMtime) {
+			$mtime = $sourceStorage->filemtime($sourceInternalPath);
+			$this->touch($targetInternalPath, is_int($mtime) ? $mtime : null);
+		}
+		return true;
 	}
 
 	public function moveFromStorage(IStorage $sourceStorage, string $sourceInternalPath, string $targetInternalPath): bool {

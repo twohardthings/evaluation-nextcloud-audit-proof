@@ -75,7 +75,22 @@ def t_io_failures():
     ok = r.status_code >= 400 and not log and st["get_digest"] == sha(b"orig")[:12]
     record("D6", "Blob store write failure (stand-in for disk full) gives no false success", "PASS" if ok else "FAIL",
            {"http": r.status_code, "log": log, "state": st})
-    # evidence DB read-only -> commit must fail
+    # failed cross-storage COPY over an existing archive file must not retract it
+    put("alice", f"home-src-{run}.txt", b"from home, never committed")
+    seq = maxid(A, "log", "seq")
+    sh(f"chmod 500 /var/www/archive/{A}/blobs", user="www-data")
+    try:
+        r = dav("alice", "COPY", f"home-src-{run}.txt",
+                headers={"Destination": f"{NC}/remote.php/dav/files/alice/{M}/{p}", "Overwrite": "T"})
+    finally:
+        sh(f"chmod 770 /var/www/archive/{A}/blobs", user="www-data")
+    log = logsince(A, seq); st = state(p)
+    ok = r.status_code >= 400 and not log and st["get_digest"] == sha(b"orig")[:12]
+    record("D6b", "WebDAV COPY (Overwrite: T) from home that fails at commit must keep the existing archive file", "PASS" if ok else "FAIL",
+           {"http": r.status_code, "log": [(l["action"], l["path"]) for l in log], "state": st})
+    # evidence DB read-only -> commit must fail (own file, independent of D6b)
+    p = f"iofail-db-{run}.txt"
+    put("alice", f"{M}/{p}", b"orig")
     seq = maxid(A, "log", "seq")
     sh(f"chmod 440 /var/www/archive/{A}/state.db /var/www/archive/{A}/state.db-wal 2>/dev/null; true", user="www-data")
     try:
@@ -84,8 +99,6 @@ def t_io_failures():
         sh(f"chmod 660 /var/www/archive/{A}/state.db /var/www/archive/{A}/state.db-wal /var/www/archive/{A}/state.db-shm 2>/dev/null; true", user="www-data")
     log = logsince(A, seq); st = state(p)
     ok = r.status_code >= 400 and not log and st["get_digest"] == sha(b"orig")[:12]
-    if r.status_code >= 400 and not log:
-        ok = True  # no false success; reads after restore checked in st
     record("D7", "Evidence DB write failure gives no false success", "PASS" if ok else "FAIL",
            {"http": r.status_code, "log": log, "state": st})
 
