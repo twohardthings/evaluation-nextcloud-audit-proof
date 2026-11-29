@@ -188,7 +188,7 @@ sequenceDiagram
       S-->>C: Report success
     else Cache reconciliation fails
       S-->>C: Report failure or uncertain outcome
-      Note over S,N: Committed version remains; recovery required
+      Note over S,N: Committed version remains, recovery required
     end
   else Commit fails
     S-->>C: Report failure
