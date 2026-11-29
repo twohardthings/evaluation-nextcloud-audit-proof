@@ -69,4 +69,38 @@ $out['localfile_gone_after_rmdir'] = $s->getLocalFile('tc/a.txt') === false;
 $s->mkdir('tc'); $s->file_put_contents('tc/a.txt', 'third');
 $l3 = file_get_contents($s->getLocalFile('tc/a.txt'));
 $out['localfile_after_dir_rename_and_rmdir'] = [$l1, $l2, $l3];
+// 8. the parent is removed (or renamed) while the content is being staged: the commit must fail
+class RunOnRead {
+	public static $cb;
+	public $context;
+	private bool $done = false;
+	public function stream_open($p, $m, $o, &$op): bool { return true; }
+	public function stream_read(int $n): string|false {
+		if ($this->done) { return ''; }
+		$this->done = true;
+		(self::$cb)();
+		return 'late content';
+	}
+	public function stream_eof(): bool { return $this->done; }
+	public function stream_stat(): array { return []; }
+}
+stream_wrapper_register('runonread', 'RunOnRead');
+foreach (['rmdir' => fn() => $s->rmdir('race'), 'rename' => fn() => $s->rename('race', 'race-moved')] as $how => $cb) {
+	$s->mkdir('race');
+	RunOnRead::$cb = $cb;
+	$before = $n();
+	$blobsBefore = count(glob('/var/www/archive/' . $argv[1] . '/blobs/*'));
+	try {
+		$s->writeStream('race/child.txt', fopen('runonread://x', 'r'));
+		$r = 'succeeded';
+	} catch (\Throwable $e) {
+		$r = get_class($e);
+	}
+	$out["parent_{$how}_during_stage"] = $r;
+	$out["parent_{$how}_during_stage_clean"] = !$s->file_exists('race/child.txt') && !$s->file_exists('race-moved/child.txt')
+		&& $pdo->query("SELECT count(*) FROM log WHERE path LIKE 'race%/child.txt'")->fetchColumn() == 0
+		&& count(glob('/var/www/archive/' . $argv[1] . '/blobs/*')) === $blobsBefore
+		&& $pdo->query("SELECT count(*) FROM nodes WHERE path LIKE 'race%/child.txt'")->fetchColumn() == 0;
+	if ($s->is_dir('race-moved')) { $s->rmdir('race-moved'); }
+}
 echo json_encode($out, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), "\n";

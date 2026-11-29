@@ -24,6 +24,10 @@ cases = [
      out["dir_self_copy"] is True and out["dir_copy_into_self"] is False and out["dir_copy_onto_ancestor"] is False and out["dir_copies_no_record"]),
     ("G6", "Directory ETags are stable and change only when the subtree changes",
      out["dir_etag_stable"] and out["dir_etag_changes_on_child_write"] and out["root_etag_changes_on_any_write"] and out["sibling_etag_unchanged"]),
+    ("G7", "A parent removed or renamed while content is staged makes the commit fail, with no record, node or blob left",
+     out["parent_rmdir_during_stage"] == "OCA\\EvidenceArchive\\Storage\\CommitFailedException"
+     and out["parent_rename_during_stage"] == "OCA\\EvidenceArchive\\Storage\\CommitFailedException"
+     and out["parent_rmdir_during_stage_clean"] and out["parent_rename_during_stage_clean"]),
     ("G8", "getLocalFile() temp copies of descendants are dropped on directory rename and rmdir",
      out["localfile_gone_after_dir_rename"] and out["localfile_gone_after_rmdir"]
      and out["localfile_after_dir_rename_and_rmdir"] == ["first", "second", "third"]),

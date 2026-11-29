@@ -1,5 +1,5 @@
 """F: independent verifier, external head, tamper detection, PHP/Python canonicalization agreement."""
-import hashlib, json, os, shutil, sqlite3, subprocess, sys, tempfile, urllib.parse
+import hashlib, json, os, uuid, shutil, sqlite3, subprocess, sys, tempfile, urllib.parse
 from pathlib import Path
 from lib import *
 sys.path.insert(0, str(Path(__file__).parent.parent / "verifier"))
@@ -8,19 +8,55 @@ import verify as V
 A = "main"
 
 
+VEC_NAME = 'vec-"q"-back\\slash.txt'
+# run with: php -r PHP_DIRECT <archive> init|write  (direct ArchiveStorage calls, no DAV layer)
+PHP_DIRECT = (
+    'require "/var/www/html/lib/base.php";'
+    '$s = new OCA\\EvidenceArchive\\Storage\\ArchiveStorage(["archive" => $argv[1], "partfile" => false]);'
+    '$s->file_exists("");'
+    'if ($argv[2] === "write") { $s->file_put_contents(base64_decode("' + __import__("base64").b64encode(VEC_NAME.encode()).decode() + '"), "vector"); }'
+)
+
+
 def export(dst):
     return export_archive(A, dst)
 
 
 def main():
-    # names that stress canonical JSON: non-ASCII, emoji, slash-like, U+2028
-    names = ["Beschluss-Ü-ß.txt", "emoji-\U0001F4C4.txt", "quote-\"-back\\slash.txt", "ls sep.txt"]
+    # names that stress canonical JSON: non-ASCII, emoji, a quote (escaped in JSON), U+2028.
+    # Every one must be accepted by Nextcloud and reach the log, or F1 is not testing it.
+    names = ["Beschluss-Ü-ß.txt", "emoji-\U0001F4C4.txt", "quote-\"-only.txt", "ls\u2028sep.txt"]
     st = {n: put("alice", "Archive/" + urllib.parse.quote(n), n.encode()).status_code for n in names}
     td = Path(tempfile.mkdtemp())
     a = export(td / A)
     res = V.verify(a, A)
+    db = sqlite3.connect(a / "state.db")
+    logged = {n: db.execute("SELECT count(*) FROM log WHERE path=? AND action IN ('create','write')", (n,)).fetchone()[0] > 0 for n in names}
+    db.close()
+    ok = not res["errors"] and all(c in (201, 204) for c in st.values()) and all(logged.values())
     record("F1", "Independent Python verifier agrees with PHP producer on every record (incl. unicode names)",
-           "PASS" if not res["errors"] else "FAIL", {"upload_status": st, "records": res["records"], "errors": res["errors"][:5]})
+           "PASS" if ok else "FAIL", {"upload_status": st, "logged": logged, "records": res["records"], "errors": res["errors"][:5]})
+    # F1c: a backslash is rejected by Nextcloud's filename validation over DAV (400), so its JSON escaping
+    # is covered by a direct producer vector on a separate archive instead
+    va = f"vec-{uuid.uuid4().hex[:6]}"
+    sh(f"php -r '{PHP_DIRECT}' {va} init", user="www-data")
+    e0 = export_archive(va, td / (va + "-0"))
+    r0 = V.verify(e0, va)
+    genesis = f"{r0['last_seq']}:{r0['head']}"
+    r0b = V.verify(e0, va, (0, r0["head"]))
+    sh(f"php -r '{PHP_DIRECT}' {va} write", user="www-data")
+    e1 = export_archive(va, td / (va + "-1"))
+    r1 = V.verify(e1, va, (0, r0["head"]))
+    db = sqlite3.connect(e1 / "state.db")
+    vec_logged = [r[0] for r in db.execute("SELECT path FROM log ORDER BY seq")]
+    db.close()
+    record("F1c", "Direct producer vector: quote and backslash in a name (rejected over DAV) verify byte for byte",
+           "PASS" if not r1["errors"] and VEC_NAME in vec_logged else "FAIL",
+           {"logged_paths": vec_logged, "errors": r1["errors"][:5]})
+    # F6: a checkpoint exported from an empty archive (seq 0, zero hash) is accepted then and after later writes
+    record("F6", "Checkpoint exported from an empty archive (seq 0) verifies before and after later records",
+           "PASS" if genesis == "0:" + "0" * 64 and not r0b["errors"] and not r1["errors"] and r1["records"] >= 1 else "FAIL",
+           {"genesis": genesis, "errors_at_0": r0b["errors"][:3], "errors_after_write": r1["errors"][:3], "records_after": r1["records"]})
     cp = f"{res['last_seq']}:{res['head']}"
     (td / "external-head.txt").write_text(cp)
     # F3 altered blob

@@ -174,6 +174,14 @@ class ArchiveStorage extends Common implements IReliableEtagStorage {
 			if ($old && $old['type'] === 'dir') {
 				throw new CommitFailedException("$path is a directory");
 			}
+			// the parent may have been removed or renamed while the content was staged
+			$parent = dirname($path);
+			if ($parent !== '.' && $parent !== '') {
+				$pn = $this->node($parent);
+				if (!$pn || $pn['type'] !== 'dir') {
+					throw new CommitFailedException("parent of $path no longer exists");
+				}
+			}
 			$doc = ($old && !$old['partial']) ? $old['doc'] : bin2hex(random_bytes(8));
 			$etag = null;
 			if (!$partial) {
@@ -188,6 +196,8 @@ class ArchiveStorage extends Common implements IReliableEtagStorage {
 			$pdo->exec('COMMIT');
 		} catch (\Throwable $e) {
 			$pdo->exec('ROLLBACK');
+			@unlink($this->root . '/blobs/' . $blob);  // unreferenced: the transaction did not commit
+			$this->t('commit_failed', $path, ['step' => 'db', 'error' => $e->getMessage()]);
 			throw $e;
 		}
 		$this->forgetCached($path);

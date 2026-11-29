@@ -7,11 +7,39 @@
    "upload_status": {
     "Beschluss-\u00dc-\u00df.txt": 201,
     "emoji-\ud83d\udcc4.txt": 201,
-    "quote-\"-back\\slash.txt": 400,
+    "quote-\"-only.txt": 201,
     "ls\u2028sep.txt": 201
    },
-   "records": 216,
+   "logged": {
+    "Beschluss-\u00dc-\u00df.txt": true,
+    "emoji-\ud83d\udcc4.txt": true,
+    "quote-\"-only.txt": true,
+    "ls\u2028sep.txt": true
+   },
+   "records": 217,
    "errors": []
+  }
+ },
+ {
+  "id": "F1c",
+  "title": "Direct producer vector: quote and backslash in a name (rejected over DAV) verify byte for byte",
+  "verdict": "PASS",
+  "evidence": {
+   "logged_paths": [
+    "vec-\"q\"-back\\slash.txt"
+   ],
+   "errors": []
+  }
+ },
+ {
+  "id": "F6",
+  "title": "Checkpoint exported from an empty archive (seq 0) verifies before and after later records",
+  "verdict": "PASS",
+  "evidence": {
+   "genesis": "0:0000000000000000000000000000000000000000000000000000000000000000",
+   "errors_at_0": [],
+   "errors_after_write": [],
+   "records_after": 1
   }
  },
  {
@@ -21,7 +49,7 @@
   "evidence": {
    "new_errors": [
     "seq 1: content 2cf24dba5fb0 not found in blob store",
-    "current 'shared-513b6c.txt': blob content altered"
+    "current 'shared-3deac2.txt': blob content altered"
    ]
   }
  },
@@ -34,8 +62,8 @@
    "deleted_detected": true,
    "new_errors": [
     "current 'Beschluss-\u00dc-\u00df.txt': stored size 19 != blob length 15",
-    "current 'Beschluss-\u00dc-\u00df.txt': pointer ('eeed9ff7b727d2f6', 'ab5b895b584d6b884794bc7ca493a97772646a5876c6b107541cebfccabd36a0', 19) does not match log replay ('eeed9ff7b727d2f6', '766718c6d41616d749549c96a1dd8f5d7d20d5e80829d6c72e439e29ccc23a34', 19)",
-    "current 'amount-513b6c.txt': pointer None does not match log replay ('dc5ea42d70f41ac8', '231c117226dfb958e3d923d181a59936929faf40e2d95290bdaf4d8b4c961e72', 15)"
+    "current 'Beschluss-\u00dc-\u00df.txt': pointer ('27d77ca80c3fcf44', 'ab5b895b584d6b884794bc7ca493a97772646a5876c6b107541cebfccabd36a0', 19) does not match log replay ('27d77ca80c3fcf44', '766718c6d41616d749549c96a1dd8f5d7d20d5e80829d6c72e439e29ccc23a34', 19)",
+    "current 'amount-3deac2.txt': pointer None does not match log replay ('f7b1c7214d112971', '231c117226dfb958e3d923d181a59936929faf40e2d95290bdaf4d8b4c961e72', 15)"
    ]
   }
  },
@@ -46,7 +74,7 @@
   "evidence": {
    "new_errors": [
     "current 'Beschluss-\u00dc-\u00df.txt': stored size 20 != blob length 19",
-    "current 'Beschluss-\u00dc-\u00df.txt': pointer ('eeed9ff7b727d2f6', '766718c6d41616d749549c96a1dd8f5d7d20d5e80829d6c72e439e29ccc23a34', 20) does not match log replay ('eeed9ff7b727d2f6', '766718c6d41616d749549c96a1dd8f5d7d20d5e80829d6c72e439e29ccc23a34', 19)"
+    "current 'Beschluss-\u00dc-\u00df.txt': pointer ('27d77ca80c3fcf44', '766718c6d41616d749549c96a1dd8f5d7d20d5e80829d6c72e439e29ccc23a34', 20) does not match log replay ('27d77ca80c3fcf44', '766718c6d41616d749549c96a1dd8f5d7d20d5e80829d6c72e439e29ccc23a34', 19)"
    ]
   }
  },
@@ -57,7 +85,7 @@
   "evidence": {
    "internal_check_errors": [],
    "against_external_head": [
-    "external checkpoint seq 216 not in chain (history rewritten or truncated)"
+    "external checkpoint seq 217 not in chain (history rewritten or truncated)"
    ],
    "forged_seq": 2,
    "meaning": "internal chain alone cannot detect a full rewrite; the externally retained head does"
