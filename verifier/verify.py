@@ -7,7 +7,7 @@ Checks:
   * seq is contiguous from 1, each record's prev == previous head
   * head == sha256(canonical JSON of the record) - must match the PHP producer byte for byte
   * every committed content digest is present in blobs/ (content check by re-hashing every blob)
-  * the current pointer (nodes) references existing blobs whose hash matches
+  * the current pointer (nodes) equals a replay of the log and references existing blobs whose hash matches
   * optionally: an externally retained (seq, head) checkpoint is still part of the chain
 """
 import hashlib, json, sqlite3, sys
@@ -28,6 +28,7 @@ def verify(root: Path, archive: str, expect=None):
     have = set(blob_hashes.values())
     prev = "0" * 64
     heads = {}
+    live = {}  # path -> (doc, digest) as implied by replaying the authenticated log
     rows = db.execute("SELECT seq,action,doc,path,content,size,prev,head FROM log ORDER BY seq").fetchall()
     for n, (seq, action, doc, path, content, size, p, head) in enumerate(rows, 1):
         if seq != n:
@@ -43,11 +44,26 @@ def verify(root: Path, archive: str, expect=None):
             errors.append(f"seq {seq}: content {content[:12]} not found in blob store")
         heads[seq] = head
         prev = head
-    for path, blob, digest in db.execute("SELECT path,blob,digest FROM nodes WHERE type='file' AND partial=0"):
+        if action in ("create", "write", "copy"):
+            live[path] = (doc, content)
+        elif action == "rename":
+            for old, (d, _) in list(live.items()):
+                if d == doc and old != path:
+                    del live[old]
+            live[path] = (doc, content)
+        elif action == "retract":
+            live.pop(path, None)
+    current = {}
+    for path, doc, blob, digest in db.execute("SELECT path,doc,blob,digest FROM nodes WHERE type='file' AND partial=0"):
+        current[path] = (doc, digest)
         if blob not in blob_hashes:
             errors.append(f"current {path!r}: blob missing")
         elif blob_hashes[blob] != digest:
             errors.append(f"current {path!r}: blob content altered")
+    # the current pointer table is not authenticated by itself: it must equal the log replay
+    for path in sorted(set(live) | set(current)):
+        if live.get(path) != current.get(path):
+            errors.append(f"current {path!r}: pointer {current.get(path)} does not match log replay {live.get(path)}")
     if expect:
         s, h = expect
         if heads.get(s) != h:

@@ -21,12 +21,13 @@
 
 The study's warning about an "observing wrapper around Local" turned out to be **correct and concrete**. Moves and deletes bypass such a wrapper completely.
 
-We also found four problems the study does not name, or names without enough weight:
+We also found five problems the study does not name, or names without enough weight:
 
 1. **A crash leaves the file locked for about 1 hour.** A worker killed mid-commit leaves a Redis lock behind with a TTL of 3600 s, and the file returns `423 Locked` until it expires.
 2. **The Nextcloud cache goes stale after a crash.** If the crash comes right after the DB commit, the cache keeps the old size and ETag. `GET` returns the new bytes while `PROPFIND` still reports the old size, and nothing fixes this until `occ files:scan`. The study predicted this; we reproduced it, and repair works.
 3. **Rebuilding the cache changes every file id.** That breaks shares, comments, tags and links. The study says the cache "must be reconstructable"; it is, but not with stable ids.
-4. **PHP and Python disagree on canonical JSON for a real filename.** Nextcloud accepts a filename containing U+2028, and PHP `json_encode` and Python `json.dumps` produce different bytes for it. Our own independent verifier rejected a valid record. The study rates "independent proof errors" as low plausibility (2/5); this happened on the first day.
+4. **ETags can silently not change.** Nextcloud's scanner reuses the cached ETag whenever the storage mtime (1-second resolution) is unchanged. Two writes within the same second then keep the same ETag: in about 1 of 4 rounds, a stale `If-Match` upload was accepted (a lost update), and sync clients would not see the change. The study's same-size test passed only by timing. The fix is cheap and public: implement `OCP\Files\Storage\IReliableEtagStorage`. After that, 20 of 20 rounds changed the ETag and rejected the stale write (E2b).
+5. **PHP and Python disagree on canonical JSON for a real filename.** Nextcloud accepts a filename containing U+2028, and PHP `json_encode` and Python `json.dumps` produce different bytes for it. Our own independent verifier rejected a valid record. The study rates "independent proof errors" as low plausibility (2/5); this happened on the first day.
 
 Two smaller gaps also showed up. Writes that fail inside `fclose()` are reported as success through the Node API. And native versions and trash keep their own per-user copies of archive content in each user's home storage.
 
@@ -48,7 +49,7 @@ Clara is not in the group. `verifier/verify.py` is an independent Python verifie
 
 | # | Risk | Verdict | Evidence (test id in `tests/results/run.log`) |
 |---|---|---|---|
-| 1 | Complete capture of supported operations | **Largely refuted for a logical storage, confirmed for a wrapper.** | All write paths reach the single commit (B1–B6, C1–C5d). The observing wrapper never saw an unlink or write for move-out or delete-to-trash. It only saw `isDeletable` and `__call:getSourcePath`, then `Local::moveFromStorage` renamed the physical file directly (C3-naive). |
+| 1 | Complete capture of supported operations | **Largely refuted for a logical storage, confirmed for a wrapper.** | All write paths reach the single commit (B1–B6, C1–C5d). Directory delete and rename use literal prefix matching, so `case_1` never touches `caseX1` (C4b). The observing wrapper never saw an unlink or write for move-out or delete-to-trash. It only saw `isDeletable` and `__call:getSourcePath`, then `Local::moveFromStorage` renamed the physical file directly (C3-naive). |
 | 2 | API / upgrade compatibility | **Confirmed.** | The minimal working app needs `OC\Files\Storage\Common` and `OC\Files\Mount\MountPoint`; there is no OCP-only way to return a mount. The internal `Storage` interface returns `OC\…` types (`getStorageCache()`). App Store acceptance was not tested. |
 | 3 | Hash the complete final content | **Refuted as a blocker.** | A truncated PUT (4000 announced, 1000 sent) was rejected before commit on both candidates (B5). Chunk sets that don't add up are rejected by Nextcloud before assembly (B7). Assembly arrives as **one** `writeStream` of the full file (B6). Repeated and reordered chunks give exactly one correct version. |
 | 4 | Consistency / atomicity storage ↔ DB | **Confirmed, mitigable.** | Crashes at staged, blob and before_commit leave the old version authoritative and consistent. A crash at after_commit leaves the new version authoritative, but the NC cache still has the old size and ETag (D[after_commit]). `occ files:scan` repairs it. Orphan blobs and staging files accumulate as predicted. |
@@ -72,10 +73,10 @@ Clara is not in the group. `verifier/verify.py` is an independent Python verifie
 | §8 Optimized `Local` cross-storage paths bypass a new wrapper | **Confirmed, empirically** | `Local::canDoCrossStorageMove()` excludes ACL, access-control and encryption wrappers only, not new ones. Recommendation "prefer a logical storage based on `Common`" is confirmed: move-in goes `moveFromStorage → copyFromStorage → writeStream`, and move-out reaches the archive's `unlink`. |
 | §9 Unsupported stream modes must be rejected | **Confirmed feasible** | `a`, `r+`, `w+`, `c`, `x` return false through the Node API, and the content is unchanged. |
 | §11 Recovery model | **Confirmed in real Nextcloud** (it was Python-only before) | Same outcome table as the Python model, plus the stale-lock and stale-cache effects. |
-| §12 Cache is underestimated; same-size/same-mtime test | **Confirmed** | ETag changes and Bob sees the new bytes in normal operation (B4/E2). After a crash at after_commit the cache is stale until a scan. **New:** rebuilding the cache from authoritative state changes all file ids (E3). |
+| §12 Cache is underestimated; same-size/same-mtime test | **Confirmed** | ETag changes and Bob sees the new bytes (B4/E2), but only reliably once the storage implements `IReliableEtagStorage`; without it, same-second writes kept the old ETag (E2b). After a crash at after_commit the cache is stale until a scan. **New:** rebuilding the cache from authoritative state changes all file ids (E3). |
 | §13 Locking helps but is not the archive transaction | **Confirmed** | NC locks serialize concurrent PUTs, but turn them into 423s instead of queuing them. |
 | §15 PHP producer + independent verifier with shared test vectors | **Confirmed necessary** | Unicode, umlaut and emoji names agree. A name containing **U+2028 breaks agreement** (F1, F1b). Use RFC 8785 (JCS) in both, or hash a binary encoding. |
-| §15/F4 External head detects privileged rewrite | **Confirmed** | A full chain rewrite passes the internal check and is caught only against the exported head. |
+| §15/F4 External head detects privileged rewrite | **Confirmed** | A full chain rewrite passes the internal check and is caught only against the exported head. The verifier also replays the log and checks the current-file table against it, so pointing a file at unlogged content or dropping a file without a log record is caught (F3b). |
 | §26 "No full Nextcloud environment could be installed" | **Resolved** | Docker works in this environment; `docker/compose.yml` + `docker/setup.sh` bring it up in about 2 minutes. |
 
 ### Acceptance checklist (§17) status after this probe
@@ -97,7 +98,8 @@ Not covered: desktop or mobile sync client, real power loss and fsync durability
    - a cache-reconciliation job driven by a `cache_pending` marker, rather than relying on `files:scan`;
    - a decision on versions and trash: disable them for the archive mount, or route them to archive-owned storage;
    - RFC 8785 test vectors that include U+2028, U+2029, non-BMP characters and NFC/NFD pairs;
-   - an explicit policy for Node API `fopen('w')`: implement `file_put_contents` and copy without it, and decide whether to reject `fopen('w')`.
+   - an explicit policy for Node API `fopen('w')`: implement `file_put_contents` and copy without it, and decide whether to reject `fopen('w')`;
+   - implementing `IReliableEtagStorage`, with a same-second overwrite test in CI.
 3. **Re-plan the 160 h** (rough re-allocation based on what was hard here):
    - mount and storage skeleton 24 → 16;
    - upload paths 28 → 18;
@@ -111,4 +113,4 @@ Not covered: desktop or mobile sync client, real power loss and fsync durability
 
 ## Caveats
 
-This is a probe, not an implementation. It has no ACL model and no Merkle tree or timestamps, and it uses SQLite with a single node. Durability of `rename` plus `fsync` under power loss was not tested. The results above are from one fresh run (`tests/run_all.sh`), plus one rerun of A5/E5 after fixing a test-harness check.
+This is a probe, not an implementation. It has no ACL model and no Merkle tree or timestamps, and it uses SQLite with a single node. Durability of `rename` plus `fsync` under power loss was not tested. The results above are from one fresh run (`tests/run_all.sh`) after the review fixes on PR #1.

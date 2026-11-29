@@ -16,7 +16,7 @@
     [
      7,
      "create",
-     "chunk-complete-65fbc8.bin",
+     "chunk-complete-128875.bin",
      12582912
     ]
    ],
@@ -24,11 +24,11 @@
    "trace": [
     [
      "writeStream",
-     "chunk-complete-65fbc8.bin"
+     "chunk-complete-128875.bin"
     ],
     [
      "commit",
-     "chunk-complete-65fbc8.bin"
+     "chunk-complete-128875.bin"
     ]
    ]
   }
@@ -69,7 +69,7 @@
     [
      8,
      "create",
-     "chunk-repeated-chunk-65fbc8.bin",
+     "chunk-repeated-chunk-128875.bin",
      12582912
     ]
    ],
@@ -77,11 +77,11 @@
    "trace": [
     [
      "writeStream",
-     "chunk-repeated-chunk-65fbc8.bin"
+     "chunk-repeated-chunk-128875.bin"
     ],
     [
      "commit",
-     "chunk-repeated-chunk-65fbc8.bin"
+     "chunk-repeated-chunk-128875.bin"
     ]
    ]
   }
@@ -103,7 +103,7 @@
     [
      9,
      "create",
-     "chunk-reordered-65fbc8.bin",
+     "chunk-reordered-128875.bin",
      12582912
     ]
    ],
@@ -111,11 +111,11 @@
    "trace": [
     [
      "writeStream",
-     "chunk-reordered-65fbc8.bin"
+     "chunk-reordered-128875.bin"
     ],
     [
      "commit",
-     "chunk-reordered-65fbc8.bin"
+     "chunk-reordered-128875.bin"
     ]
    ]
   }
@@ -145,11 +145,11 @@
   "evidence": [
    {
     "action": "create",
-    "content": "fe10fa445c107956b5c3cbf7dcc48bb7f39877a013dab30a7214cd226e148413"
+    "content": "c368e37134ccf12f2ef9a5514e23e8c156291f3608400807cd0df562b4efbe9b"
    },
    {
     "action": "write",
-    "content": "eb2fd5b91b71e1325b036e938c495abb7f2bda0c293c31f2c5228224ca179927"
+    "content": "917d623ffd3a82f28dcefce5953cb94625b66b066542ef7420bdf5784e8cfb06"
    }
   ]
  },
@@ -163,8 +163,8 @@
     {
      "seq": 12,
      "action": "rename",
-     "doc": "a127449ff0db93d4",
-     "path": "doc-renamed-65fbc8.txt",
+     "doc": "3a1431a722465395",
+     "path": "doc-renamed-128875.txt",
      "content": "3bfc269594ef649228e9a74bab00f042efc91d5acc6fbee31a382e80d42388fe",
      "size": 2
     }
@@ -181,20 +181,35 @@
     {
      "seq": 15,
      "action": "rename",
-     "doc": "15eea08a16cafe48",
-     "path": "dir2-65fbc8/a.txt",
+     "doc": "f38f855a4fa844ad",
+     "path": "dir2-128875/a.txt",
      "content": "ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
      "size": 1
     },
     {
      "seq": 16,
      "action": "rename",
-     "doc": "fb0318c83fb392c6",
-     "path": "dir2-65fbc8/b.txt",
+     "doc": "3f2ada23dde3df51",
+     "path": "dir2-128875/b.txt",
      "content": "3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d",
      "size": 1
     }
    ]
+  }
+ },
+ {
+  "id": "C4b[Archive]",
+  "title": "Deleting dir 'case_1' leaves sibling 'caseX1' untouched",
+  "verdict": "PASS",
+  "evidence": {
+   "status": 204,
+   "log": [
+    [
+     "retract",
+     "case_1-128875/a.txt"
+    ]
+   ],
+   "sibling_get": 200
   }
  },
  {
@@ -205,10 +220,10 @@
    "status": 201,
    "log": [
     {
-     "seq": 17,
+     "seq": 20,
      "action": "copy",
-     "doc": "5291350f4ef1ac38",
-     "path": "doc-copy-65fbc8.txt",
+     "doc": "8fea13ddd60ee1a5",
+     "path": "doc-copy-128875.txt",
      "content": "3bfc269594ef649228e9a74bab00f042efc91d5acc6fbee31a382e80d42388fe",
      "size": 2
     }
@@ -224,18 +239,18 @@
    "copy": 201,
    "log": [
     {
-     "seq": 18,
+     "seq": 21,
      "action": "create",
-     "doc": "39803b62d0ac16f6",
-     "path": "moved-in-65fbc8.txt",
+     "doc": "681f311e5e000635",
+     "path": "moved-in-128875.txt",
      "content": "61a094b97353a89b0a672817155f9a181037ab99db093012d8bb68221c6e5f64",
      "size": 9
     },
     {
-     "seq": 19,
+     "seq": 22,
      "action": "create",
-     "doc": "ed9576d242413cd7",
-     "path": "copied-in-65fbc8.txt",
+     "doc": "ef33052b67eba604",
+     "path": "copied-in-128875.txt",
      "content": "f0d386ee7ee7293d1306af230e5f0f2fe95f1a1ea52c91fa1a26a0b82c00c9bd",
      "size": 16
     }
@@ -243,35 +258,35 @@
    "trace": [
     [
      "moveFromStorage",
-     "moved-in-65fbc8.txt"
+     "moved-in-128875.txt"
     ],
     [
      "copyFromStorage",
-     "moved-in-65fbc8.txt"
+     "moved-in-128875.txt"
     ],
     [
      "writeStream",
-     "moved-in-65fbc8.txt"
+     "moved-in-128875.txt"
     ],
     [
      "commit",
-     "moved-in-65fbc8.txt"
+     "moved-in-128875.txt"
     ],
     [
      "touch",
-     "moved-in-65fbc8.txt"
+     "moved-in-128875.txt"
     ],
     [
      "copyFromStorage",
-     "copied-in-65fbc8.txt"
+     "copied-in-128875.txt"
     ],
     [
      "writeStream",
-     "copied-in-65fbc8.txt"
+     "copied-in-128875.txt"
     ],
     [
      "commit",
-     "copied-in-65fbc8.txt"
+     "copied-in-128875.txt"
     ]
    ]
   }
@@ -284,10 +299,10 @@
    "status": 201,
    "log": [
     {
-     "seq": 20,
+     "seq": 23,
      "action": "retract",
-     "doc": "39803b62d0ac16f6",
-     "path": "moved-in-65fbc8.txt",
+     "doc": "681f311e5e000635",
+     "path": "moved-in-128875.txt",
      "content": null,
      "size": null
     }
@@ -295,11 +310,11 @@
    "trace": [
     [
      "fopen",
-     "moved-in-65fbc8.txt"
+     "moved-in-128875.txt"
     ],
     [
      "unlink",
-     "moved-in-65fbc8.txt"
+     "moved-in-128875.txt"
     ]
    ]
   }
@@ -311,15 +326,15 @@
   "evidence": {
    "versions_status": 207,
    "alice_versions": [
-    "/remote.php/dav/versions/alice/versions/352/1795960170",
-    "/remote.php/dav/versions/alice/versions/352/1795960171"
+    "/remote.php/dav/versions/alice/versions/360/1795961359",
+    "/remote.php/dav/versions/alice/versions/360/1795961361"
    ],
    "bob_versions": [
-    "/remote.php/dav/versions/bob/versions/352/1795960171"
+    "/remote.php/dav/versions/bob/versions/360/1795961361"
    ],
    "copies_in_home_files_versions": [
     [
-     "files_versions/Archive/tv-65fbc8.txt.v1795960170"
+     "files_versions/Archive/tv-128875.txt.v1795961359"
     ]
    ]
   }
@@ -332,10 +347,10 @@
    "status": 201,
    "log": [
     {
-     "seq": 23,
+     "seq": 26,
      "action": "write",
-     "doc": "8ca486d7202e83b9",
-     "path": "tv-65fbc8.txt",
+     "doc": "7c8f0bd4e03d9450",
+     "path": "tv-128875.txt",
      "content": "197c7c60ef8a8470a38d1a9212bdfde9cfe6fd4be910825fe6ac7880ac765d16",
      "size": 11
     }
@@ -350,10 +365,10 @@
    "status": 204,
    "log": [
     {
-     "seq": 24,
+     "seq": 27,
      "action": "retract",
-     "doc": "8ca486d7202e83b9",
-     "path": "tv-65fbc8.txt",
+     "doc": "7c8f0bd4e03d9450",
+     "path": "tv-128875.txt",
      "content": null,
      "size": null
     }
@@ -361,15 +376,15 @@
    "trace": [
     [
      "fopen",
-     "tv-65fbc8.txt"
+     "tv-128875.txt"
     ],
     [
      "unlink",
-     "tv-65fbc8.txt"
+     "tv-128875.txt"
     ]
    ],
    "trash_entries": [
-    "/remote.php/dav/trashbin/alice/trash/tv-65fbc8.txt.d1795960174"
+    "/remote.php/dav/trashbin/alice/trash/tv-128875.txt.d1795961363"
    ]
   }
  },
@@ -381,10 +396,10 @@
    "status": 201,
    "log": [
     {
-     "seq": 25,
+     "seq": 28,
      "action": "create",
-     "doc": "7fbcddfbdaf85a46",
-     "path": "tv-65fbc8.txt",
+     "doc": "0c497b1dcf545652",
+     "path": "tv-128875.txt",
      "content": "197c7c60ef8a8470a38d1a9212bdfde9cfe6fd4be910825fe6ac7880ac765d16",
      "size": 11
     }
@@ -408,7 +423,7 @@
     [
      6,
      "create",
-     "chunk-complete-65fbc8.bin",
+     "chunk-complete-128875.bin",
      12582912
     ]
    ],
@@ -416,19 +431,19 @@
    "trace": [
     [
      "writeStream",
-     "3ff6764acb6020b8a911e85f0b8a23d9.ocTransferId2098864900.part"
+     "d78bcfa94da29647fd7e7f6dce24fe25.ocTransferId699102262.part"
     ],
     [
      "commit",
-     "3ff6764acb6020b8a911e85f0b8a23d9.ocTransferId2098864900.part"
+     "d78bcfa94da29647fd7e7f6dce24fe25.ocTransferId699102262.part"
     ],
     [
      "rename",
-     "3ff6764acb6020b8a911e85f0b8a23d9.ocTransferId2098864900.part"
+     "d78bcfa94da29647fd7e7f6dce24fe25.ocTransferId699102262.part"
     ],
     [
      "commit",
-     "chunk-complete-65fbc8.bin"
+     "chunk-complete-128875.bin"
     ]
    ]
   }
@@ -469,7 +484,7 @@
     [
      7,
      "create",
-     "chunk-repeated-chunk-65fbc8.bin",
+     "chunk-repeated-chunk-128875.bin",
      12582912
     ]
    ],
@@ -477,19 +492,19 @@
    "trace": [
     [
      "writeStream",
-     "ba447aa06956a5f4d7815e2906b136c8.ocTransferId2068630408.part"
+     "7b8367a37b21a9696ea94f54aaa1b39f.ocTransferId1601629828.part"
     ],
     [
      "commit",
-     "ba447aa06956a5f4d7815e2906b136c8.ocTransferId2068630408.part"
+     "7b8367a37b21a9696ea94f54aaa1b39f.ocTransferId1601629828.part"
     ],
     [
      "rename",
-     "ba447aa06956a5f4d7815e2906b136c8.ocTransferId2068630408.part"
+     "7b8367a37b21a9696ea94f54aaa1b39f.ocTransferId1601629828.part"
     ],
     [
      "commit",
-     "chunk-repeated-chunk-65fbc8.bin"
+     "chunk-repeated-chunk-128875.bin"
     ]
    ]
   }
@@ -511,7 +526,7 @@
     [
      8,
      "create",
-     "chunk-reordered-65fbc8.bin",
+     "chunk-reordered-128875.bin",
      12582912
     ]
    ],
@@ -519,19 +534,19 @@
    "trace": [
     [
      "writeStream",
-     "124be62b5655d459add5c439ba252067.ocTransferId315987680.part"
+     "6e0e54ab791e1ad8fe1cbd8b6eb6d33b.ocTransferId1038729120.part"
     ],
     [
      "commit",
-     "124be62b5655d459add5c439ba252067.ocTransferId315987680.part"
+     "6e0e54ab791e1ad8fe1cbd8b6eb6d33b.ocTransferId1038729120.part"
     ],
     [
      "rename",
-     "124be62b5655d459add5c439ba252067.ocTransferId315987680.part"
+     "6e0e54ab791e1ad8fe1cbd8b6eb6d33b.ocTransferId1038729120.part"
     ],
     [
      "commit",
-     "chunk-reordered-65fbc8.bin"
+     "chunk-reordered-128875.bin"
     ]
    ]
   }
@@ -561,11 +576,11 @@
   "evidence": [
    {
     "action": "create",
-    "content": "fd2cdbabf3844df177a329955eb5a2d176b17a3a5fb278d3e061ce5e7d5bdaa0"
+    "content": "dfab9eeca5263b3c99cb8907c502b0c7635bc73c078c6e285ffd4d5aafdd040c"
    },
    {
     "action": "write",
-    "content": "5f92c5ab740ec1fe9c451a59505de363139125a8877cb1a23a6d4a74f5788c20"
+    "content": "8a4f11b509f79fe345f65c754fb60c0bfe17f3aaa97413e303a2905d039f0fc9"
    }
   ]
  },
@@ -579,8 +594,8 @@
     {
      "seq": 11,
      "action": "rename",
-     "doc": "07e8331923557df2",
-     "path": "doc-renamed-65fbc8.txt",
+     "doc": "8464da760b06bfda",
+     "path": "doc-renamed-128875.txt",
      "content": "3bfc269594ef649228e9a74bab00f042efc91d5acc6fbee31a382e80d42388fe",
      "size": 2
     }
@@ -597,20 +612,35 @@
     {
      "seq": 14,
      "action": "rename",
-     "doc": "b50194dfeb57291b",
-     "path": "dir2-65fbc8/a.txt",
+     "doc": "17570f6b0aa9daa1",
+     "path": "dir2-128875/a.txt",
      "content": "ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
      "size": 1
     },
     {
      "seq": 15,
      "action": "rename",
-     "doc": "9c353b5bbfc2ca31",
-     "path": "dir2-65fbc8/b.txt",
+     "doc": "b677078dbb72024e",
+     "path": "dir2-128875/b.txt",
      "content": "3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d",
      "size": 1
     }
    ]
+  }
+ },
+ {
+  "id": "C4b[ArchiveA]",
+  "title": "Deleting dir 'case_1' leaves sibling 'caseX1' untouched",
+  "verdict": "PASS",
+  "evidence": {
+   "status": 204,
+   "log": [
+    [
+     "retract",
+     "case_1-128875/a.txt"
+    ]
+   ],
+   "sibling_get": 200
   }
  },
  {
@@ -621,10 +651,10 @@
    "status": 201,
    "log": [
     {
-     "seq": 16,
+     "seq": 19,
      "action": "copy",
-     "doc": "3f345c74c9d22543",
-     "path": "doc-copy-65fbc8.txt",
+     "doc": "a5c8797a2108c5ee",
+     "path": "doc-copy-128875.txt",
      "content": "3bfc269594ef649228e9a74bab00f042efc91d5acc6fbee31a382e80d42388fe",
      "size": 2
     }
@@ -640,18 +670,18 @@
    "copy": 201,
    "log": [
     {
-     "seq": 17,
+     "seq": 20,
      "action": "create",
-     "doc": "fb35f108cd5aeb68",
-     "path": "moved-in-65fbc8.txt",
+     "doc": "538ed644522c6c63",
+     "path": "moved-in-128875.txt",
      "content": "61a094b97353a89b0a672817155f9a181037ab99db093012d8bb68221c6e5f64",
      "size": 9
     },
     {
-     "seq": 18,
+     "seq": 21,
      "action": "create",
-     "doc": "c5d4c5611200d9db",
-     "path": "copied-in-65fbc8.txt",
+     "doc": "7603ca8b120ef6c9",
+     "path": "copied-in-128875.txt",
      "content": "f0d386ee7ee7293d1306af230e5f0f2fe95f1a1ea52c91fa1a26a0b82c00c9bd",
      "size": 16
     }
@@ -659,35 +689,35 @@
    "trace": [
     [
      "moveFromStorage",
-     "moved-in-65fbc8.txt"
+     "moved-in-128875.txt"
     ],
     [
      "copyFromStorage",
-     "moved-in-65fbc8.txt"
+     "moved-in-128875.txt"
     ],
     [
      "writeStream",
-     "moved-in-65fbc8.txt"
+     "moved-in-128875.txt"
     ],
     [
      "commit",
-     "moved-in-65fbc8.txt"
+     "moved-in-128875.txt"
     ],
     [
      "touch",
-     "moved-in-65fbc8.txt"
+     "moved-in-128875.txt"
     ],
     [
      "copyFromStorage",
-     "copied-in-65fbc8.txt"
+     "copied-in-128875.txt"
     ],
     [
      "writeStream",
-     "copied-in-65fbc8.txt"
+     "copied-in-128875.txt"
     ],
     [
      "commit",
-     "copied-in-65fbc8.txt"
+     "copied-in-128875.txt"
     ]
    ]
   }
@@ -700,10 +730,10 @@
    "status": 201,
    "log": [
     {
-     "seq": 19,
+     "seq": 22,
      "action": "retract",
-     "doc": "fb35f108cd5aeb68",
-     "path": "moved-in-65fbc8.txt",
+     "doc": "538ed644522c6c63",
+     "path": "moved-in-128875.txt",
      "content": null,
      "size": null
     }
@@ -711,11 +741,11 @@
    "trace": [
     [
      "fopen",
-     "moved-in-65fbc8.txt"
+     "moved-in-128875.txt"
     ],
     [
      "unlink",
-     "moved-in-65fbc8.txt"
+     "moved-in-128875.txt"
     ]
    ]
   }
@@ -727,21 +757,21 @@
   "evidence": {
    "versions_status": 207,
    "alice_versions": [
-    "/remote.php/dav/versions/alice/versions/396/1795960202",
-    "/remote.php/dav/versions/alice/versions/396/1795960203"
+    "/remote.php/dav/versions/alice/versions/404/1795961394",
+    "/remote.php/dav/versions/alice/versions/404/1795961396"
    ],
    "bob_versions": [
-    "/remote.php/dav/versions/bob/versions/396/1795960203"
+    "/remote.php/dav/versions/bob/versions/404/1795961396"
    ],
    "copies_in_home_files_versions": [
     [
-     "files_versions/ArchiveA/tv-65fbc8.txt.v1795960202"
+     "files_versions/Archive/tv-128875.txt.v1795961359"
     ],
     [
-     "files_versions/Archive/tv-65fbc8.txt.v1795960170"
+     "files_versions/Archive/tv-128875.txt.v1795961361"
     ],
     [
-     "files_versions/Archive/tv-65fbc8.txt.v1795960171"
+     "files_versions/ArchiveA/tv-128875.txt.v1795961394"
     ]
    ]
   }
@@ -754,10 +784,10 @@
    "status": 201,
    "log": [
     {
-     "seq": 22,
+     "seq": 25,
      "action": "write",
-     "doc": "0bd8b249af11e93a",
-     "path": "tv-65fbc8.txt",
+     "doc": "02b521d34ba5197a",
+     "path": "tv-128875.txt",
      "content": "197c7c60ef8a8470a38d1a9212bdfde9cfe6fd4be910825fe6ac7880ac765d16",
      "size": 11
     }
@@ -772,10 +802,10 @@
    "status": 204,
    "log": [
     {
-     "seq": 23,
+     "seq": 26,
      "action": "retract",
-     "doc": "0bd8b249af11e93a",
-     "path": "tv-65fbc8.txt",
+     "doc": "02b521d34ba5197a",
+     "path": "tv-128875.txt",
      "content": null,
      "size": null
     }
@@ -783,15 +813,15 @@
    "trace": [
     [
      "fopen",
-     "tv-65fbc8.txt"
+     "tv-128875.txt"
     ],
     [
      "unlink",
-     "tv-65fbc8.txt"
+     "tv-128875.txt"
     ]
    ],
    "trash_entries": [
-    "/remote.php/dav/trashbin/alice/trash/tv-65fbc8.txt.d1795960205"
+    "/remote.php/dav/trashbin/alice/trash/tv-128875.txt.d1795961398"
    ]
   }
  },
@@ -803,10 +833,10 @@
    "status": 201,
    "log": [
     {
-     "seq": 24,
+     "seq": 27,
      "action": "create",
-     "doc": "ea3bbf058459d6c8",
-     "path": "tv-65fbc8.txt",
+     "doc": "a22049e0a273b25a",
+     "path": "tv-128875.txt",
      "content": "197c7c60ef8a8470a38d1a9212bdfde9cfe6fd4be910825fe6ac7880ac765d16",
      "size": 11
     }

@@ -9,6 +9,16 @@
   }
  },
  {
+  "id": "E2b",
+  "title": "20x: two writes within the same second still change the ETag; stale If-Match always 412",
+  "verdict": "PASS",
+  "evidence": {
+   "etag_changed_and_412": 20,
+   "of": 20,
+   "note": "requires the storage to implement OCP\\Files\\Storage\\IReliableEtagStorage; without it ~25% of rounds kept the old ETag"
+  }
+ },
+ {
   "id": "C6",
   "title": "Preview generation: does any path expose a mutable physical blob path?",
   "verdict": "PASS",
@@ -27,8 +37,8 @@
   "title": "Delete the Nextcloud file cache for the archive and rebuild with files:scan",
   "verdict": "PASS-WITH-CAVEAT",
   "evidence": {
-   "fileid_before": "545",
-   "fileid_after": "583",
+   "fileid_before": "594",
+   "fileid_after": "653",
    "content_ok": true,
    "note": "file ids are cache-assigned; rebuilding changes them (breaks shares/comments/tags/links)"
   }
@@ -36,19 +46,19 @@
  {
   "id": "A5/E5",
   "title": "App disable hides the archive (no fallback mount); re-enable + container restart keep storage id and file ids",
-  "verdict": "FAIL",
+  "verdict": "PASS",
   "evidence": {
    "while_disabled": {
     "alice_archive_listing_immediately": 207,
-    "alice_archive_listing_after_3s": 404,
+    "alice_archive_listing_after_5s": 404,
     "alice_file": 404,
     "preview_by_id": 404,
-    "home_listing_has_Archive": true,
-    "cache_rows_left": "47"
+    "home_listing_has_Archive": false,
+    "cache_rows_left": "69"
    },
    "fileid": [
-    "591",
-    "591"
+    "662",
+    "662"
    ],
    "storage_numeric_id": [
     "4",

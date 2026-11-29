@@ -22,18 +22,18 @@
     "archive_size": 500,
     "nc_cache_size": 500,
     "dav_size": "500",
-    "dav_etag": "6ecb6e43ba9c099c2adb",
+    "dav_etag": "7b4f9584b551db1a5abc",
     "get_status": 200,
     "get_digest": "44253443e7a5",
     "get_len": 500,
     "get_content_length_hdr": "35"
    },
    "orphans_before": {
-    "unreferenced_by_current": 7,
+    "unreferenced_by_current": 8,
     "staging_files": 0
    },
    "orphans_after": {
-    "unreferenced_by_current": 7,
+    "unreferenced_by_current": 8,
     "staging_files": 1
    },
    "cache_consistent_after_crash": true,
@@ -42,7 +42,7 @@
     "archive_size": 500,
     "nc_cache_size": 500,
     "dav_size": "500",
-    "dav_etag": "6ecb6e43ba9c099c2adb",
+    "dav_etag": "7b4f9584b551db1a5abc",
     "get_status": 200,
     "get_digest": "44253443e7a5",
     "get_len": 500,
@@ -74,18 +74,18 @@
     "archive_size": 500,
     "nc_cache_size": 500,
     "dav_size": "500",
-    "dav_etag": "a6282dd5d6122cc854ef",
+    "dav_etag": "9eb4a08afcd3611d8853",
     "get_status": 200,
     "get_digest": "44253443e7a5",
     "get_len": 500,
     "get_content_length_hdr": "35"
    },
    "orphans_before": {
-    "unreferenced_by_current": 7,
+    "unreferenced_by_current": 8,
     "staging_files": 1
    },
    "orphans_after": {
-    "unreferenced_by_current": 8,
+    "unreferenced_by_current": 9,
     "staging_files": 1
    },
    "cache_consistent_after_crash": true,
@@ -94,7 +94,7 @@
     "archive_size": 500,
     "nc_cache_size": 500,
     "dav_size": "500",
-    "dav_etag": "a6282dd5d6122cc854ef",
+    "dav_etag": "9eb4a08afcd3611d8853",
     "get_status": 200,
     "get_digest": "44253443e7a5",
     "get_len": 500,
@@ -126,18 +126,18 @@
     "archive_size": 500,
     "nc_cache_size": 500,
     "dav_size": "500",
-    "dav_etag": "1b69af1a3b2790966f26",
+    "dav_etag": "8ab8c9cf5f4be00eaad5",
     "get_status": 200,
     "get_digest": "44253443e7a5",
     "get_len": 500,
     "get_content_length_hdr": "35"
    },
    "orphans_before": {
-    "unreferenced_by_current": 8,
+    "unreferenced_by_current": 9,
     "staging_files": 1
    },
    "orphans_after": {
-    "unreferenced_by_current": 9,
+    "unreferenced_by_current": 10,
     "staging_files": 1
    },
    "cache_consistent_after_crash": true,
@@ -146,7 +146,7 @@
     "archive_size": 500,
     "nc_cache_size": 500,
     "dav_size": "500",
-    "dav_etag": "1b69af1a3b2790966f26",
+    "dav_etag": "8ab8c9cf5f4be00eaad5",
     "get_status": 200,
     "get_digest": "44253443e7a5",
     "get_len": 500,
@@ -165,11 +165,11 @@
    "get_while_locked": 423,
    "stale_locks_value_ttl": [
     [
-     "1",
+     "\"exclusive\"",
      "3598"
     ],
     [
-     "\"exclusive\"",
+     "1",
      "3598"
     ]
    ],
@@ -178,18 +178,18 @@
     "archive_size": 600,
     "nc_cache_size": 500,
     "dav_size": "500",
-    "dav_etag": "be1da6b70a6697eb3112",
+    "dav_etag": "296594ac4dcbbfb451e4",
     "get_status": 200,
     "get_digest": "4093753857e8",
     "get_len": 600,
     "get_content_length_hdr": "37"
    },
    "orphans_before": {
-    "unreferenced_by_current": 9,
+    "unreferenced_by_current": 10,
     "staging_files": 1
    },
    "orphans_after": {
-    "unreferenced_by_current": 10,
+    "unreferenced_by_current": 11,
     "staging_files": 1
    },
    "cache_consistent_after_crash": false,
@@ -198,7 +198,7 @@
     "archive_size": 600,
     "nc_cache_size": 600,
     "dav_size": "600",
-    "dav_etag": "2733d1c0a539dc121118",
+    "dav_etag": "6783fe7f6e6d9e67b8f3",
     "get_status": 200,
     "get_digest": "4093753857e8",
     "get_len": 600,
@@ -219,7 +219,7 @@
     "archive_size": 4,
     "nc_cache_size": 4,
     "dav_size": "4",
-    "dav_etag": "b080fee66f20e9b85203",
+    "dav_etag": "733daa8c1cb4d5bc44d1",
     "get_status": 200,
     "get_digest": "14e0ffdc8215",
     "get_len": 4,
@@ -239,7 +239,7 @@
     "archive_size": 4,
     "nc_cache_size": 4,
     "dav_size": "4",
-    "dav_etag": "b080fee66f20e9b85203",
+    "dav_etag": "733daa8c1cb4d5bc44d1",
     "get_status": 200,
     "get_digest": "14e0ffdc8215",
     "get_len": 4,
@@ -259,9 +259,9 @@
     "204",
     "204",
     "204",
-    "204",
-    "204",
-    "204",
+    "423",
+    "423",
+    "423",
     "423",
     "423",
     "423",
@@ -274,17 +274,17 @@
     "423",
     "423"
    ],
-   "log_records": 9,
-   "success_responses": 9,
+   "log_records": 6,
+   "success_responses": 6,
    "final": {
-    "archive_digest": "51327a68c095",
-    "archive_size": 350,
-    "nc_cache_size": 350,
-    "dav_size": "350",
-    "dav_etag": "39072d799e0bb1c2dd8a",
+    "archive_digest": "7cf9c200978c",
+    "archive_size": 380,
+    "nc_cache_size": 380,
+    "dav_size": "380",
+    "dav_etag": "5df0d665f3421d29de47",
     "get_status": 200,
-    "get_digest": "51327a68c095",
-    "get_len": 350,
+    "get_digest": "7cf9c200978c",
+    "get_len": 380,
     "get_content_length_hdr": "35"
    }
   }

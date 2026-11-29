@@ -19,6 +19,20 @@ def t_if_match():
            {"status": r.status_code, "log": log})
 
 
+def t_same_second_etag():
+    res = []
+    for i in range(20):
+        p = f"{M}/etag-loop-{run}-{i}.txt"
+        put("alice", p, b"v1"); e1 = prop(propfind("alice", p), "getetag")
+        put("bob", p, b"v2 by bob"); e2 = prop(propfind("alice", p), "getetag")
+        r = put("alice", p, b"stale write", {"If-Match": f'"{e1}"'})
+        res.append((e1 != e2, r.status_code))
+    ok = all(c and s == 412 for c, s in res)
+    record("E2b", "20x: two writes within the same second still change the ETag; stale If-Match always 412", "PASS" if ok else "FAIL",
+           {"etag_changed_and_412": sum(1 for c, s in res if c and s == 412), "of": len(res),
+            "note": "requires the storage to implement OCP\\Files\\Storage\\IReliableEtagStorage; without it ~25% of rounds kept the old ETag"})
+
+
 def t_cache_rebuild():
     p = f"rebuild-{run}.txt"
     put("alice", f"{M}/{p}", b"rebuild me")
@@ -81,7 +95,7 @@ def t_disable_restart():
 
 if __name__ == "__main__":
     which = sys.argv[1:] or ["ifm", "preview", "rebuild", "disable"]
-    if "ifm" in which: t_if_match()
+    if "ifm" in which: t_if_match(); t_same_second_etag()
     if "preview" in which: t_preview()
     if "rebuild" in which: t_cache_rebuild()
     if "disable" in which: t_disable_restart()
