@@ -1,0 +1,614 @@
+[
+ {
+  "id": "G1",
+  "title": "A '.part' name on the Candidate B mount is logged like any document",
+  "verdict": "PASS",
+  "evidence": {
+   "part_name_logged": true,
+   "self_rename_ret": true,
+   "self_rename_no_record": true,
+   "self_rename_still_readable": true,
+   "dir_over_dir_ret": true,
+   "dir_over_dir_log": [
+    [
+     "retract",
+     "dst/old.txt"
+    ],
+    [
+     "rename",
+     "dst/a.txt"
+    ]
+   ],
+   "rename_file_onto_dir": false,
+   "rename_into_own_subtree": false,
+   "rename_onto_ancestor": false,
+   "rename_onto_ancestor_no_record": true,
+   "touch_missing_parent": false,
+   "touch_missing_parent_no_record": true,
+   "copy_onto_dir_ret": false,
+   "copy_onto_dir_no_record": true,
+   "dir_still_dir": true,
+   "dir_self_copy": true,
+   "dir_copy_into_self": false,
+   "dir_copy_onto_ancestor": false,
+   "dir_copies_no_record": true,
+   "dir_etag_stable": true,
+   "dir_etag_changes_on_child_write": true,
+   "root_etag_changes_on_any_write": true,
+   "sibling_etag_unchanged": true,
+   "localfile_gone_after_dir_rename": true,
+   "localfile_gone_after_rmdir": true,
+   "localfile_after_dir_rename_and_rmdir": [
+    "first",
+    "second",
+    "third"
+   ],
+   "parent_rmdir_during_stage": "OCA\\EvidenceArchive\\Storage\\CommitFailedException",
+   "parent_rmdir_during_stage_clean": true,
+   "parent_rename_during_stage": "OCA\\EvidenceArchive\\Storage\\CommitFailedException",
+   "parent_rename_during_stage_clean": true,
+   "rename_source_vanished_ret": false,
+   "rename_source_vanished_target_kept": true,
+   "copy_parent_vanished_ret": false,
+   "copy_parent_vanished_clean": true
+  }
+ },
+ {
+  "id": "G2",
+  "title": "rename(x, x) is a no-op (no retraction, file still readable)",
+  "verdict": "PASS",
+  "evidence": {
+   "part_name_logged": true,
+   "self_rename_ret": true,
+   "self_rename_no_record": true,
+   "self_rename_still_readable": true,
+   "dir_over_dir_ret": true,
+   "dir_over_dir_log": [
+    [
+     "retract",
+     "dst/old.txt"
+    ],
+    [
+     "rename",
+     "dst/a.txt"
+    ]
+   ],
+   "rename_file_onto_dir": false,
+   "rename_into_own_subtree": false,
+   "rename_onto_ancestor": false,
+   "rename_onto_ancestor_no_record": true,
+   "touch_missing_parent": false,
+   "touch_missing_parent_no_record": true,
+   "copy_onto_dir_ret": false,
+   "copy_onto_dir_no_record": true,
+   "dir_still_dir": true,
+   "dir_self_copy": true,
+   "dir_copy_into_self": false,
+   "dir_copy_onto_ancestor": false,
+   "dir_copies_no_record": true,
+   "dir_etag_stable": true,
+   "dir_etag_changes_on_child_write": true,
+   "root_etag_changes_on_any_write": true,
+   "sibling_etag_unchanged": true,
+   "localfile_gone_after_dir_rename": true,
+   "localfile_gone_after_rmdir": true,
+   "localfile_after_dir_rename_and_rmdir": [
+    "first",
+    "second",
+    "third"
+   ],
+   "parent_rmdir_during_stage": "OCA\\EvidenceArchive\\Storage\\CommitFailedException",
+   "parent_rmdir_during_stage_clean": true,
+   "parent_rename_during_stage": "OCA\\EvidenceArchive\\Storage\\CommitFailedException",
+   "parent_rename_during_stage_clean": true,
+   "rename_source_vanished_ret": false,
+   "rename_source_vanished_target_kept": true,
+   "copy_parent_vanished_ret": false,
+   "copy_parent_vanished_clean": true
+  }
+ },
+ {
+  "id": "G3",
+  "title": "Directory replaced by rename: its committed documents are retracted",
+  "verdict": "PASS",
+  "evidence": {
+   "part_name_logged": true,
+   "self_rename_ret": true,
+   "self_rename_no_record": true,
+   "self_rename_still_readable": true,
+   "dir_over_dir_ret": true,
+   "dir_over_dir_log": [
+    [
+     "retract",
+     "dst/old.txt"
+    ],
+    [
+     "rename",
+     "dst/a.txt"
+    ]
+   ],
+   "rename_file_onto_dir": false,
+   "rename_into_own_subtree": false,
+   "rename_onto_ancestor": false,
+   "rename_onto_ancestor_no_record": true,
+   "touch_missing_parent": false,
+   "touch_missing_parent_no_record": true,
+   "copy_onto_dir_ret": false,
+   "copy_onto_dir_no_record": true,
+   "dir_still_dir": true,
+   "dir_self_copy": true,
+   "dir_copy_into_self": false,
+   "dir_copy_onto_ancestor": false,
+   "dir_copies_no_record": true,
+   "dir_etag_stable": true,
+   "dir_etag_changes_on_child_write": true,
+   "root_etag_changes_on_any_write": true,
+   "sibling_etag_unchanged": true,
+   "localfile_gone_after_dir_rename": true,
+   "localfile_gone_after_rmdir": true,
+   "localfile_after_dir_rename_and_rmdir": [
+    "first",
+    "second",
+    "third"
+   ],
+   "parent_rmdir_during_stage": "OCA\\EvidenceArchive\\Storage\\CommitFailedException",
+   "parent_rmdir_during_stage_clean": true,
+   "parent_rename_during_stage": "OCA\\EvidenceArchive\\Storage\\CommitFailedException",
+   "parent_rename_during_stage_clean": true,
+   "rename_source_vanished_ret": false,
+   "rename_source_vanished_target_kept": true,
+   "copy_parent_vanished_ret": false,
+   "copy_parent_vanished_clean": true
+  }
+ },
+ {
+  "id": "G4",
+  "title": "File onto directory, directory into its own subtree and directory onto its ancestor are refused",
+  "verdict": "PASS",
+  "evidence": {
+   "part_name_logged": true,
+   "self_rename_ret": true,
+   "self_rename_no_record": true,
+   "self_rename_still_readable": true,
+   "dir_over_dir_ret": true,
+   "dir_over_dir_log": [
+    [
+     "retract",
+     "dst/old.txt"
+    ],
+    [
+     "rename",
+     "dst/a.txt"
+    ]
+   ],
+   "rename_file_onto_dir": false,
+   "rename_into_own_subtree": false,
+   "rename_onto_ancestor": false,
+   "rename_onto_ancestor_no_record": true,
+   "touch_missing_parent": false,
+   "touch_missing_parent_no_record": true,
+   "copy_onto_dir_ret": false,
+   "copy_onto_dir_no_record": true,
+   "dir_still_dir": true,
+   "dir_self_copy": true,
+   "dir_copy_into_self": false,
+   "dir_copy_onto_ancestor": false,
+   "dir_copies_no_record": true,
+   "dir_etag_stable": true,
+   "dir_etag_changes_on_child_write": true,
+   "root_etag_changes_on_any_write": true,
+   "sibling_etag_unchanged": true,
+   "localfile_gone_after_dir_rename": true,
+   "localfile_gone_after_rmdir": true,
+   "localfile_after_dir_rename_and_rmdir": [
+    "first",
+    "second",
+    "third"
+   ],
+   "parent_rmdir_during_stage": "OCA\\EvidenceArchive\\Storage\\CommitFailedException",
+   "parent_rmdir_during_stage_clean": true,
+   "parent_rename_during_stage": "OCA\\EvidenceArchive\\Storage\\CommitFailedException",
+   "parent_rename_during_stage_clean": true,
+   "rename_source_vanished_ret": false,
+   "rename_source_vanished_target_kept": true,
+   "copy_parent_vanished_ret": false,
+   "copy_parent_vanished_clean": true
+  }
+ },
+ {
+  "id": "G4b",
+  "title": "touch() of a path whose parent does not exist creates nothing",
+  "verdict": "PASS",
+  "evidence": {
+   "part_name_logged": true,
+   "self_rename_ret": true,
+   "self_rename_no_record": true,
+   "self_rename_still_readable": true,
+   "dir_over_dir_ret": true,
+   "dir_over_dir_log": [
+    [
+     "retract",
+     "dst/old.txt"
+    ],
+    [
+     "rename",
+     "dst/a.txt"
+    ]
+   ],
+   "rename_file_onto_dir": false,
+   "rename_into_own_subtree": false,
+   "rename_onto_ancestor": false,
+   "rename_onto_ancestor_no_record": true,
+   "touch_missing_parent": false,
+   "touch_missing_parent_no_record": true,
+   "copy_onto_dir_ret": false,
+   "copy_onto_dir_no_record": true,
+   "dir_still_dir": true,
+   "dir_self_copy": true,
+   "dir_copy_into_self": false,
+   "dir_copy_onto_ancestor": false,
+   "dir_copies_no_record": true,
+   "dir_etag_stable": true,
+   "dir_etag_changes_on_child_write": true,
+   "root_etag_changes_on_any_write": true,
+   "sibling_etag_unchanged": true,
+   "localfile_gone_after_dir_rename": true,
+   "localfile_gone_after_rmdir": true,
+   "localfile_after_dir_rename_and_rmdir": [
+    "first",
+    "second",
+    "third"
+   ],
+   "parent_rmdir_during_stage": "OCA\\EvidenceArchive\\Storage\\CommitFailedException",
+   "parent_rmdir_during_stage_clean": true,
+   "parent_rename_during_stage": "OCA\\EvidenceArchive\\Storage\\CommitFailedException",
+   "parent_rename_during_stage_clean": true,
+   "rename_source_vanished_ret": false,
+   "rename_source_vanished_target_kept": true,
+   "copy_parent_vanished_ret": false,
+   "copy_parent_vanished_clean": true
+  }
+ },
+ {
+  "id": "G5",
+  "title": "copy() onto a directory is refused and leaves the directory intact",
+  "verdict": "PASS",
+  "evidence": {
+   "part_name_logged": true,
+   "self_rename_ret": true,
+   "self_rename_no_record": true,
+   "self_rename_still_readable": true,
+   "dir_over_dir_ret": true,
+   "dir_over_dir_log": [
+    [
+     "retract",
+     "dst/old.txt"
+    ],
+    [
+     "rename",
+     "dst/a.txt"
+    ]
+   ],
+   "rename_file_onto_dir": false,
+   "rename_into_own_subtree": false,
+   "rename_onto_ancestor": false,
+   "rename_onto_ancestor_no_record": true,
+   "touch_missing_parent": false,
+   "touch_missing_parent_no_record": true,
+   "copy_onto_dir_ret": false,
+   "copy_onto_dir_no_record": true,
+   "dir_still_dir": true,
+   "dir_self_copy": true,
+   "dir_copy_into_self": false,
+   "dir_copy_onto_ancestor": false,
+   "dir_copies_no_record": true,
+   "dir_etag_stable": true,
+   "dir_etag_changes_on_child_write": true,
+   "root_etag_changes_on_any_write": true,
+   "sibling_etag_unchanged": true,
+   "localfile_gone_after_dir_rename": true,
+   "localfile_gone_after_rmdir": true,
+   "localfile_after_dir_rename_and_rmdir": [
+    "first",
+    "second",
+    "third"
+   ],
+   "parent_rmdir_during_stage": "OCA\\EvidenceArchive\\Storage\\CommitFailedException",
+   "parent_rmdir_during_stage_clean": true,
+   "parent_rename_during_stage": "OCA\\EvidenceArchive\\Storage\\CommitFailedException",
+   "parent_rename_during_stage_clean": true,
+   "rename_source_vanished_ret": false,
+   "rename_source_vanished_target_kept": true,
+   "copy_parent_vanished_ret": false,
+   "copy_parent_vanished_clean": true
+  }
+ },
+ {
+  "id": "G5b",
+  "title": "Directory self-copy and overlapping directory copies are no-ops or refused, with no records",
+  "verdict": "PASS",
+  "evidence": {
+   "part_name_logged": true,
+   "self_rename_ret": true,
+   "self_rename_no_record": true,
+   "self_rename_still_readable": true,
+   "dir_over_dir_ret": true,
+   "dir_over_dir_log": [
+    [
+     "retract",
+     "dst/old.txt"
+    ],
+    [
+     "rename",
+     "dst/a.txt"
+    ]
+   ],
+   "rename_file_onto_dir": false,
+   "rename_into_own_subtree": false,
+   "rename_onto_ancestor": false,
+   "rename_onto_ancestor_no_record": true,
+   "touch_missing_parent": false,
+   "touch_missing_parent_no_record": true,
+   "copy_onto_dir_ret": false,
+   "copy_onto_dir_no_record": true,
+   "dir_still_dir": true,
+   "dir_self_copy": true,
+   "dir_copy_into_self": false,
+   "dir_copy_onto_ancestor": false,
+   "dir_copies_no_record": true,
+   "dir_etag_stable": true,
+   "dir_etag_changes_on_child_write": true,
+   "root_etag_changes_on_any_write": true,
+   "sibling_etag_unchanged": true,
+   "localfile_gone_after_dir_rename": true,
+   "localfile_gone_after_rmdir": true,
+   "localfile_after_dir_rename_and_rmdir": [
+    "first",
+    "second",
+    "third"
+   ],
+   "parent_rmdir_during_stage": "OCA\\EvidenceArchive\\Storage\\CommitFailedException",
+   "parent_rmdir_during_stage_clean": true,
+   "parent_rename_during_stage": "OCA\\EvidenceArchive\\Storage\\CommitFailedException",
+   "parent_rename_during_stage_clean": true,
+   "rename_source_vanished_ret": false,
+   "rename_source_vanished_target_kept": true,
+   "copy_parent_vanished_ret": false,
+   "copy_parent_vanished_clean": true
+  }
+ },
+ {
+  "id": "G6",
+  "title": "Directory ETags are stable and change only when the subtree changes",
+  "verdict": "PASS",
+  "evidence": {
+   "part_name_logged": true,
+   "self_rename_ret": true,
+   "self_rename_no_record": true,
+   "self_rename_still_readable": true,
+   "dir_over_dir_ret": true,
+   "dir_over_dir_log": [
+    [
+     "retract",
+     "dst/old.txt"
+    ],
+    [
+     "rename",
+     "dst/a.txt"
+    ]
+   ],
+   "rename_file_onto_dir": false,
+   "rename_into_own_subtree": false,
+   "rename_onto_ancestor": false,
+   "rename_onto_ancestor_no_record": true,
+   "touch_missing_parent": false,
+   "touch_missing_parent_no_record": true,
+   "copy_onto_dir_ret": false,
+   "copy_onto_dir_no_record": true,
+   "dir_still_dir": true,
+   "dir_self_copy": true,
+   "dir_copy_into_self": false,
+   "dir_copy_onto_ancestor": false,
+   "dir_copies_no_record": true,
+   "dir_etag_stable": true,
+   "dir_etag_changes_on_child_write": true,
+   "root_etag_changes_on_any_write": true,
+   "sibling_etag_unchanged": true,
+   "localfile_gone_after_dir_rename": true,
+   "localfile_gone_after_rmdir": true,
+   "localfile_after_dir_rename_and_rmdir": [
+    "first",
+    "second",
+    "third"
+   ],
+   "parent_rmdir_during_stage": "OCA\\EvidenceArchive\\Storage\\CommitFailedException",
+   "parent_rmdir_during_stage_clean": true,
+   "parent_rename_during_stage": "OCA\\EvidenceArchive\\Storage\\CommitFailedException",
+   "parent_rename_during_stage_clean": true,
+   "rename_source_vanished_ret": false,
+   "rename_source_vanished_target_kept": true,
+   "copy_parent_vanished_ret": false,
+   "copy_parent_vanished_clean": true
+  }
+ },
+ {
+  "id": "G7",
+  "title": "A parent removed or renamed while content is staged makes the commit fail, with no record, node or blob left",
+  "verdict": "PASS",
+  "evidence": {
+   "part_name_logged": true,
+   "self_rename_ret": true,
+   "self_rename_no_record": true,
+   "self_rename_still_readable": true,
+   "dir_over_dir_ret": true,
+   "dir_over_dir_log": [
+    [
+     "retract",
+     "dst/old.txt"
+    ],
+    [
+     "rename",
+     "dst/a.txt"
+    ]
+   ],
+   "rename_file_onto_dir": false,
+   "rename_into_own_subtree": false,
+   "rename_onto_ancestor": false,
+   "rename_onto_ancestor_no_record": true,
+   "touch_missing_parent": false,
+   "touch_missing_parent_no_record": true,
+   "copy_onto_dir_ret": false,
+   "copy_onto_dir_no_record": true,
+   "dir_still_dir": true,
+   "dir_self_copy": true,
+   "dir_copy_into_self": false,
+   "dir_copy_onto_ancestor": false,
+   "dir_copies_no_record": true,
+   "dir_etag_stable": true,
+   "dir_etag_changes_on_child_write": true,
+   "root_etag_changes_on_any_write": true,
+   "sibling_etag_unchanged": true,
+   "localfile_gone_after_dir_rename": true,
+   "localfile_gone_after_rmdir": true,
+   "localfile_after_dir_rename_and_rmdir": [
+    "first",
+    "second",
+    "third"
+   ],
+   "parent_rmdir_during_stage": "OCA\\EvidenceArchive\\Storage\\CommitFailedException",
+   "parent_rmdir_during_stage_clean": true,
+   "parent_rename_during_stage": "OCA\\EvidenceArchive\\Storage\\CommitFailedException",
+   "parent_rename_during_stage_clean": true,
+   "rename_source_vanished_ret": false,
+   "rename_source_vanished_target_kept": true,
+   "copy_parent_vanished_ret": false,
+   "copy_parent_vanished_clean": true
+  }
+ },
+ {
+  "id": "G7b",
+  "title": "State changed by another caller between a check and the write lock: rename of a vanished source and copy under a vanished parent are refused",
+  "verdict": "PASS",
+  "evidence": {
+   "part_name_logged": true,
+   "self_rename_ret": true,
+   "self_rename_no_record": true,
+   "self_rename_still_readable": true,
+   "dir_over_dir_ret": true,
+   "dir_over_dir_log": [
+    [
+     "retract",
+     "dst/old.txt"
+    ],
+    [
+     "rename",
+     "dst/a.txt"
+    ]
+   ],
+   "rename_file_onto_dir": false,
+   "rename_into_own_subtree": false,
+   "rename_onto_ancestor": false,
+   "rename_onto_ancestor_no_record": true,
+   "touch_missing_parent": false,
+   "touch_missing_parent_no_record": true,
+   "copy_onto_dir_ret": false,
+   "copy_onto_dir_no_record": true,
+   "dir_still_dir": true,
+   "dir_self_copy": true,
+   "dir_copy_into_self": false,
+   "dir_copy_onto_ancestor": false,
+   "dir_copies_no_record": true,
+   "dir_etag_stable": true,
+   "dir_etag_changes_on_child_write": true,
+   "root_etag_changes_on_any_write": true,
+   "sibling_etag_unchanged": true,
+   "localfile_gone_after_dir_rename": true,
+   "localfile_gone_after_rmdir": true,
+   "localfile_after_dir_rename_and_rmdir": [
+    "first",
+    "second",
+    "third"
+   ],
+   "parent_rmdir_during_stage": "OCA\\EvidenceArchive\\Storage\\CommitFailedException",
+   "parent_rmdir_during_stage_clean": true,
+   "parent_rename_during_stage": "OCA\\EvidenceArchive\\Storage\\CommitFailedException",
+   "parent_rename_during_stage_clean": true,
+   "rename_source_vanished_ret": false,
+   "rename_source_vanished_target_kept": true,
+   "copy_parent_vanished_ret": false,
+   "copy_parent_vanished_clean": true
+  }
+ },
+ {
+  "id": "G8",
+  "title": "getLocalFile() temp copies of descendants are dropped on directory rename and rmdir",
+  "verdict": "PASS",
+  "evidence": {
+   "part_name_logged": true,
+   "self_rename_ret": true,
+   "self_rename_no_record": true,
+   "self_rename_still_readable": true,
+   "dir_over_dir_ret": true,
+   "dir_over_dir_log": [
+    [
+     "retract",
+     "dst/old.txt"
+    ],
+    [
+     "rename",
+     "dst/a.txt"
+    ]
+   ],
+   "rename_file_onto_dir": false,
+   "rename_into_own_subtree": false,
+   "rename_onto_ancestor": false,
+   "rename_onto_ancestor_no_record": true,
+   "touch_missing_parent": false,
+   "touch_missing_parent_no_record": true,
+   "copy_onto_dir_ret": false,
+   "copy_onto_dir_no_record": true,
+   "dir_still_dir": true,
+   "dir_self_copy": true,
+   "dir_copy_into_self": false,
+   "dir_copy_onto_ancestor": false,
+   "dir_copies_no_record": true,
+   "dir_etag_stable": true,
+   "dir_etag_changes_on_child_write": true,
+   "root_etag_changes_on_any_write": true,
+   "sibling_etag_unchanged": true,
+   "localfile_gone_after_dir_rename": true,
+   "localfile_gone_after_rmdir": true,
+   "localfile_after_dir_rename_and_rmdir": [
+    "first",
+    "second",
+    "third"
+   ],
+   "parent_rmdir_during_stage": "OCA\\EvidenceArchive\\Storage\\CommitFailedException",
+   "parent_rmdir_during_stage_clean": true,
+   "parent_rename_during_stage": "OCA\\EvidenceArchive\\Storage\\CommitFailedException",
+   "parent_rename_during_stage_clean": true,
+   "rename_source_vanished_ret": false,
+   "rename_source_vanished_target_kept": true,
+   "copy_parent_vanished_ret": false,
+   "copy_parent_vanished_clean": true
+  }
+ },
+ {
+  "id": "G9",
+  "title": "Independent verifier accepts the edge-case archive (chain, sizes, pointer replay)",
+  "verdict": "PASS",
+  "evidence": {
+   "records": 19,
+   "errors": []
+  }
+ },
+ {
+  "id": "G10",
+  "title": "Redis lock helpers raise on an error reply (WRONGTYPE) instead of treating it as no locks",
+  "verdict": "PASS",
+  "evidence": {
+   "get": true,
+   "stale_locks": true
+  }
+ }
+]

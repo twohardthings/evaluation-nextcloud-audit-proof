@@ -1,0 +1,104 @@
+[
+ {
+  "id": "F1",
+  "title": "Independent Python verifier agrees with PHP producer on every record (incl. unicode names)",
+  "verdict": "PASS",
+  "evidence": {
+   "upload_status": {
+    "Beschluss-\u00dc-\u00df.txt": 201,
+    "emoji-\ud83d\udcc4.txt": 201,
+    "quote-\"-only.txt": 201,
+    "ls\u2028sep.txt": 201
+   },
+   "logged": {
+    "Beschluss-\u00dc-\u00df.txt": true,
+    "emoji-\ud83d\udcc4.txt": true,
+    "quote-\"-only.txt": true,
+    "ls\u2028sep.txt": true
+   },
+   "records": 217,
+   "errors": []
+  }
+ },
+ {
+  "id": "F1c",
+  "title": "Direct producer vector: quote and backslash in a name (rejected over DAV) verify byte for byte",
+  "verdict": "PASS",
+  "evidence": {
+   "logged_paths": [
+    "vec-\"q\"-back\\slash.txt"
+   ],
+   "errors": []
+  }
+ },
+ {
+  "id": "F6",
+  "title": "Checkpoint exported from an empty archive (seq 0) verifies before and after later records",
+  "verdict": "PASS",
+  "evidence": {
+   "genesis": "0:0000000000000000000000000000000000000000000000000000000000000000",
+   "errors_at_0": [],
+   "errors_after_write": [],
+   "records_after": 1
+  }
+ },
+ {
+  "id": "F3",
+  "title": "Altered blob detected",
+  "verdict": "PASS",
+  "evidence": {
+   "new_errors": [
+    "seq 1: content 2cf24dba5fb0 not found in blob store",
+    "current 'shared-44250c.txt': blob content altered"
+   ]
+  }
+ },
+ {
+  "id": "F3b",
+  "title": "Current pointer swapped to unlogged content / node deleted without a log record",
+  "verdict": "PASS",
+  "evidence": {
+   "swapped_detected": true,
+   "deleted_detected": true,
+   "new_errors": [
+    "current 'Beschluss-\u00dc-\u00df.txt': stored size 19 != blob length 15",
+    "current 'Beschluss-\u00dc-\u00df.txt': pointer ('d3b43cd5c7b8be01', 'ab5b895b584d6b884794bc7ca493a97772646a5876c6b107541cebfccabd36a0', 19) does not match log replay ('d3b43cd5c7b8be01', '766718c6d41616d749549c96a1dd8f5d7d20d5e80829d6c72e439e29ccc23a34', 19)",
+    "current 'amount-44250c.txt': pointer None does not match log replay ('f0a2f2c7c9eca0e6', '231c117226dfb958e3d923d181a59936929faf40e2d95290bdaf4d8b4c961e72', 15)"
+   ]
+  }
+ },
+ {
+  "id": "F3c",
+  "title": "Current pointer size forged without touching digest, blob or log",
+  "verdict": "PASS",
+  "evidence": {
+   "new_errors": [
+    "current 'Beschluss-\u00dc-\u00df.txt': stored size 20 != blob length 19",
+    "current 'Beschluss-\u00dc-\u00df.txt': pointer ('d3b43cd5c7b8be01', '766718c6d41616d749549c96a1dd8f5d7d20d5e80829d6c72e439e29ccc23a34', 20) does not match log replay ('d3b43cd5c7b8be01', '766718c6d41616d749549c96a1dd8f5d7d20d5e80829d6c72e439e29ccc23a34', 19)"
+   ]
+  }
+ },
+ {
+  "id": "F4",
+  "title": "Root/DB-admin rewrites history and recomputes the chain",
+  "verdict": "PASS",
+  "evidence": {
+   "internal_check_errors": [],
+   "against_external_head": [
+    "external checkpoint seq 217 not in chain (history rewritten or truncated)"
+   ],
+   "forged_seq": 2,
+   "meaning": "internal chain alone cannot detect a full rewrite; the externally retained head does"
+  }
+ },
+ {
+  "id": "F1b",
+  "title": "Canonicalization test vector: U+2028 in a string",
+  "verdict": "CONFIRMED-RISK",
+  "evidence": {
+   "php": "{\"p\":\"a\\u2028b/c\u00dc\"}",
+   "python": "{\"p\":\"a\u2028b/c\u00dc\"}",
+   "equal": false
+  }
+ }
+]

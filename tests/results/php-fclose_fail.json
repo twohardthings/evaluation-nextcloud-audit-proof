@@ -1,0 +1,7 @@
+{
+    "fwrite": 36,
+    "fclose_returned": true,
+    "putContent": "returned without exception",
+    "content_now": "original",
+    "cache_size_now": 8
+}
