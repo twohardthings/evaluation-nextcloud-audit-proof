@@ -1,0 +1,228 @@
+[
+ {
+  "id": "A2-A4",
+  "title": "Alice and Bob share the archive; Clara cannot reach it",
+  "verdict": "PASS",
+  "evidence": {
+   "fileid_alice": "161",
+   "fileid_bob": "161",
+   "clara_own_path": 404,
+   "clara_alice_path": 404,
+   "clara_get": 404,
+   "clara_search_hit": false,
+   "clara_preview": 404,
+   "clara_versions": 404,
+   "clara_f_route": [
+    303,
+    "/apps/files/files/161"
+   ]
+  }
+ },
+ {
+  "id": "B1[Archive]",
+  "title": "Normal upload commits exactly one valid version",
+  "verdict": "PASS",
+  "evidence": {
+   "status": 201,
+   "log": [
+    {
+     "seq": 2,
+     "action": "create",
+     "doc": "d7cc3e74b21e81fa",
+     "path": "res-099259.txt",
+     "content": "fc0beff067816c0e098e3865b8f9e0e76cfbbcc923411cbb2d3866640b4ed697",
+     "size": 290
+    }
+   ],
+   "trace": [
+    "writeStream",
+    "commit"
+   ]
+  }
+ },
+ {
+  "id": "B2[Archive]",
+  "title": "Overwrite creates a new version and keeps the old one",
+  "verdict": "PASS",
+  "evidence": {
+   "status": 204,
+   "log": [
+    {
+     "seq": 3,
+     "action": "write",
+     "doc": "d7cc3e74b21e81fa",
+     "path": "res-099259.txt",
+     "content": "5554b4485bfb7847af89435e45df8467e02e365ad2a11d24bb8dd591f1d2c763",
+     "size": 290
+    }
+   ],
+   "trace": [
+    "fopen",
+    "writeStream",
+    "commit"
+   ]
+  }
+ },
+ {
+  "id": "B3[Archive]",
+  "title": "Empty file handled",
+  "verdict": "PASS",
+  "evidence": {
+   "status": 201,
+   "log": [
+    {
+     "seq": 4,
+     "action": "create",
+     "doc": "86dd065c50db025e",
+     "path": "empty-099259.txt",
+     "content": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "size": 0
+    }
+   ]
+  }
+ },
+ {
+  "id": "B4/E2[Archive]",
+  "title": "Same size + same mtime, different bytes: ETag changes, Bob sees new bytes",
+  "verdict": "PASS",
+  "evidence": {
+   "etag1": "151daeea1e3dc67830be",
+   "etag2": "76ffef4d7b9a04e89768",
+   "size": "15",
+   "mtime": "Tue, 14 Nov 2023 22:13:20 GMT",
+   "bob_body": "Amount: 900 EUR"
+  }
+ },
+ {
+  "id": "B5[Archive]",
+  "title": "Interrupted upload (announced 4000 B, sent 1000 B) commits nothing",
+  "verdict": "PASS",
+  "evidence": {
+   "http": "HTTP/1.1 400 Bad Request",
+   "log": [],
+   "visible": 404,
+   "nodes": [],
+   "trace": [
+    [
+     "writeStream",
+     "{\"size\":4000}"
+    ],
+    [
+     "commit_rejected_size",
+     "{\"expected\":4000,\"got\":0}"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "B1[ArchiveA]",
+  "title": "Normal upload commits exactly one valid version",
+  "verdict": "PASS",
+  "evidence": {
+   "status": 201,
+   "log": [
+    {
+     "seq": 1,
+     "action": "create",
+     "doc": "479204177925e882",
+     "path": "res-099259.txt",
+     "content": "fc0beff067816c0e098e3865b8f9e0e76cfbbcc923411cbb2d3866640b4ed697",
+     "size": 290
+    }
+   ],
+   "trace": [
+    "writeStream",
+    "commit",
+    "rename",
+    "commit"
+   ]
+  }
+ },
+ {
+  "id": "B2[ArchiveA]",
+  "title": "Overwrite creates a new version and keeps the old one",
+  "verdict": "PASS",
+  "evidence": {
+   "status": 204,
+   "log": [
+    {
+     "seq": 2,
+     "action": "write",
+     "doc": "479204177925e882",
+     "path": "res-099259.txt",
+     "content": "5554b4485bfb7847af89435e45df8467e02e365ad2a11d24bb8dd591f1d2c763",
+     "size": 290
+    }
+   ],
+   "trace": [
+    "fopen",
+    "writeStream",
+    "commit"
+   ]
+  }
+ },
+ {
+  "id": "B3[ArchiveA]",
+  "title": "Empty file handled",
+  "verdict": "PASS",
+  "evidence": {
+   "status": 201,
+   "log": [
+    {
+     "seq": 3,
+     "action": "create",
+     "doc": "2f58fe8d33ebef09",
+     "path": "empty-099259.txt",
+     "content": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "size": 0
+    }
+   ]
+  }
+ },
+ {
+  "id": "B4/E2[ArchiveA]",
+  "title": "Same size + same mtime, different bytes: ETag changes, Bob sees new bytes",
+  "verdict": "PASS",
+  "evidence": {
+   "etag1": "703a4edbf42b103cf4b8",
+   "etag2": "9ae3567dff76e83d3b43",
+   "size": "15",
+   "mtime": "Tue, 14 Nov 2023 22:13:20 GMT",
+   "bob_body": "Amount: 900 EUR"
+  }
+ },
+ {
+  "id": "B5[ArchiveA]",
+  "title": "Interrupted upload (announced 4000 B, sent 1000 B) commits nothing",
+  "verdict": "PASS",
+  "evidence": {
+   "http": "HTTP/1.1 400 Bad Request",
+   "log": [],
+   "visible": 404,
+   "nodes": [],
+   "trace": [
+    [
+     "writeStream",
+     "{\"size\":4000}"
+    ],
+    [
+     "commit_rejected_size",
+     "{\"expected\":4000,\"got\":0}"
+    ],
+    [
+     "unlink",
+     "[]"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "B5[home baseline]",
+  "title": "Interrupted upload on ordinary home storage",
+  "verdict": "INFO",
+  "evidence": {
+   "http": "HTTP/1.1 400 Bad Request",
+   "visible": 404
+  }
+ }
+]

@@ -1,0 +1,131 @@
+[PASS] A2-A4 Alice and Bob share the archive; Clara cannot reach it
+    {"fileid_alice": "161", "fileid_bob": "161", "clara_own_path": 404, "clara_alice_path": 404, "clara_get": 404, "clara_search_hit": false, "clara_preview": 404, "clara_versions": 404, "clara_f_route": [303, "/apps/files/files/161"]}
+[PASS] B1[Archive] Normal upload commits exactly one valid version
+    {"status": 201, "log": [{"seq": 2, "action": "create", "doc": "d7cc3e74b21e81fa", "path": "res-099259.txt", "content": "fc0beff067816c0e098e3865b8f9e0e76cfbbcc923411cbb2d3866640b4ed697", "size": 290}], "trace": ["writeStream", "commit"]}
+[PASS] B2[Archive] Overwrite creates a new version and keeps the old one
+    {"status": 204, "log": [{"seq": 3, "action": "write", "doc": "d7cc3e74b21e81fa", "path": "res-099259.txt", "content": "5554b4485bfb7847af89435e45df8467e02e365ad2a11d24bb8dd591f1d2c763", "size": 290}], "trace": ["fopen", "writeStream", "commit"]}
+[PASS] B3[Archive] Empty file handled
+    {"status": 201, "log": [{"seq": 4, "action": "create", "doc": "86dd065c50db025e", "path": "empty-099259.txt", "content": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "size": 0}]}
+[PASS] B4/E2[Archive] Same size + same mtime, different bytes: ETag changes, Bob sees new bytes
+    {"etag1": "151daeea1e3dc67830be", "etag2": "76ffef4d7b9a04e89768", "size": "15", "mtime": "Tue, 14 Nov 2023 22:13:20 GMT", "bob_body": "Amount: 900 EUR"}
+[PASS] B5[Archive] Interrupted upload (announced 4000 B, sent 1000 B) commits nothing
+    {"http": "HTTP/1.1 400 Bad Request", "log": [], "visible": 404, "nodes": [], "trace": [["writeStream", "{\"size\":4000}"], ["commit_rejected_size", "{\"expected\":4000,\"got\":0}"]]}
+[PASS] B1[ArchiveA] Normal upload commits exactly one valid version
+    {"status": 201, "log": [{"seq": 1, "action": "create", "doc": "479204177925e882", "path": "res-099259.txt", "content": "fc0beff067816c0e098e3865b8f9e0e76cfbbcc923411cbb2d3866640b4ed697", "size": 290}], "trace": ["writeStream", "commit", "rename", "commit"]}
+[PASS] B2[ArchiveA] Overwrite creates a new version and keeps the old one
+    {"status": 204, "log": [{"seq": 2, "action": "write", "doc": "479204177925e882", "path": "res-099259.txt", "content": "5554b4485bfb7847af89435e45df8467e02e365ad2a11d24bb8dd591f1d2c763", "size": 290}], "trace": ["fopen", "writeStream", "commit"]}
+[PASS] B3[ArchiveA] Empty file handled
+    {"status": 201, "log": [{"seq": 3, "action": "create", "doc": "2f58fe8d33ebef09", "path": "empty-099259.txt", "content": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "size": 0}]}
+[PASS] B4/E2[ArchiveA] Same size + same mtime, different bytes: ETag changes, Bob sees new bytes
+    {"etag1": "703a4edbf42b103cf4b8", "etag2": "9ae3567dff76e83d3b43", "size": "15", "mtime": "Tue, 14 Nov 2023 22:13:20 GMT", "bob_body": "Amount: 900 EUR"}
+[PASS] B5[ArchiveA] Interrupted upload (announced 4000 B, sent 1000 B) commits nothing
+    {"http": "HTTP/1.1 400 Bad Request", "log": [], "visible": 404, "nodes": [], "trace": [["writeStream", "{\"size\":4000}"], ["commit_rejected_size", "{\"expected\":4000,\"got\":0}"], ["unlink", "[]"]]}
+[INFO] B5[home baseline] Interrupted upload on ordinary home storage
+    {"http": "HTTP/1.1 400 Bad Request", "visible": 404}
+[PASS] B6/B7[Archive] complete Chunked upload (complete): expect 1 version(s)
+    {"mkcol": 201, "chunks": [201, 201, 201], "move": 201, "move_err": null, "log": [[7, "create", "chunk-complete-65fbc8.bin", 12582912]], "bob_get": 200, "trace": [["writeStream", "chunk-complete-65fbc8.bin"], ["commit", "chunk-complete-65fbc8.bin"]]}
+[PASS] B6/B7[Archive] no-final-move Chunked upload (no-final-move): expect 0 version(s)
+    {"mkcol": 201, "chunks": [201, 201, 201], "move": null, "move_err": null, "log": [], "bob_get": 404, "trace": []}
+[PASS] B6/B7[Archive] repeated-chunk Chunked upload (repeated-chunk): expect 1 version(s)
+    {"mkcol": 201, "chunks": [201, 201, 201, 204], "move": 201, "move_err": null, "log": [[8, "create", "chunk-repeated-chunk-65fbc8.bin", 12582912]], "bob_get": 200, "trace": [["writeStream", "chunk-repeated-chunk-65fbc8.bin"], ["commit", "chunk-repeated-chunk-65fbc8.bin"]]}
+[PASS] B6/B7[Archive] reordered Chunked upload (reordered): expect 1 version(s)
+    {"mkcol": 201, "chunks": [201, 201, 201], "move": 201, "move_err": null, "log": [[9, "create", "chunk-reordered-65fbc8.bin", 12582912]], "bob_get": 200, "trace": [["writeStream", "chunk-reordered-65fbc8.bin"], ["commit", "chunk-reordered-65fbc8.bin"]]}
+[PASS] B6/B7[Archive] wrong-total-length Chunked upload (wrong-total-length): expect 0 version(s)
+    {"mkcol": 201, "chunks": [201, 201, 201], "move": 400, "move_err": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<d:error xmlns:d=\"DAV:\" xmlns:s=\"http://sabredav.org/ns\">\n  <s:exception>Sabre\\DAV\\Exception\\BadRequest</s:exception>\n  <s:message>Chunks on server do not sum up", "log": [], "bob_get": 404, "trace": []}
+[PASS] B6[Archive] overwrite Chunked overwrite keeps prior version
+    [{"action": "create", "content": "fe10fa445c107956b5c3cbf7dcc48bb7f39877a013dab30a7214cd226e148413"}, {"action": "write", "content": "eb2fd5b91b71e1325b036e938c495abb7f2bda0c293c31f2c5228224ca179927"}]
+[PASS] C1[Archive] Rename keeps document id
+    {"status": 201, "log": [{"seq": 12, "action": "rename", "doc": "a127449ff0db93d4", "path": "doc-renamed-65fbc8.txt", "content": "3bfc269594ef649228e9a74bab00f042efc91d5acc6fbee31a382e80d42388fe", "size": 2}]}
+[PASS] C4[Archive] Directory rename re-paths each document history
+    {"status": 201, "log": [{"seq": 15, "action": "rename", "doc": "15eea08a16cafe48", "path": "dir2-65fbc8/a.txt", "content": "ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb", "size": 1}, {"seq": 16, "action": "rename", "doc": "fb0318c83fb392c6", "path": "dir2-65fbc8/b.txt", "content": "3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d", "size": 1}]}
+[PASS] C2a[Archive] Copy inside archive is recorded
+    {"status": 201, "log": [{"seq": 17, "action": "copy", "doc": "5291350f4ef1ac38", "path": "doc-copy-65fbc8.txt", "content": "3bfc269594ef649228e9a74bab00f042efc91d5acc6fbee31a382e80d42388fe", "size": 2}]}
+[PASS] C2[Archive] Move-in / copy-in from home storage pass through the archive commit
+    {"move": 201, "copy": 201, "log": [{"seq": 18, "action": "create", "doc": "39803b62d0ac16f6", "path": "moved-in-65fbc8.txt", "content": "61a094b97353a89b0a672817155f9a181037ab99db093012d8bb68221c6e5f64", "size": 9}, {"seq": 19, "action": "create", "doc": "ed9576d242413cd7", "path": "copied-in-65fbc8.txt", "content": "f0d386ee7ee7293d1306af230e5f0f2fe95f1a1ea52c91fa1a26a0b82c00c9bd", "size": 16}], "trace": [["moveFromStorage", "moved-in-65fbc8.txt"], ["copyFromStorage", "moved-in-65fbc8.txt"], ["writeStream", "moved-in-65fbc8.txt"], ["commit", "moved-in-65fbc8.txt"], ["touch", "moved-in-65fbc8.txt"], ["copyFromStorage", "copied-in-65fbc8.txt"], ["writeStream", "copied-in-65fbc8.txt"], ["commit", "copied-in-65fbc8.txt"]]}
+[PASS] C3[Archive] Move-out = copy-out + recorded retraction (archive unlink is reached)
+    {"status": 201, "log": [{"seq": 20, "action": "retract", "doc": "39803b62d0ac16f6", "path": "moved-in-65fbc8.txt", "content": null, "size": null}], "trace": [["fopen", "moved-in-65fbc8.txt"], ["unlink", "moved-in-65fbc8.txt"]]}
+[INFO] C5a[Archive] Native versions for archive files
+    {"versions_status": 207, "alice_versions": ["/remote.php/dav/versions/alice/versions/352/1795960170", "/remote.php/dav/versions/alice/versions/352/1795960171"], "bob_versions": ["/remote.php/dav/versions/bob/versions/352/1795960171"], "copies_in_home_files_versions": [["files_versions/Archive/tv-65fbc8.txt.v1795960170"]]}
+[PASS] C5b[Archive] Restoring a native version goes through archive commit
+    {"status": 201, "log": [{"seq": 23, "action": "write", "doc": "8ca486d7202e83b9", "path": "tv-65fbc8.txt", "content": "197c7c60ef8a8470a38d1a9212bdfde9cfe6fd4be910825fe6ac7880ac765d16", "size": 11}]}
+[PASS] C5c[Archive] Delete in archive: retraction recorded? trashbin copy?
+    {"status": 204, "log": [{"seq": 24, "action": "retract", "doc": "8ca486d7202e83b9", "path": "tv-65fbc8.txt", "content": null, "size": null}], "trace": [["fopen", "tv-65fbc8.txt"], ["unlink", "tv-65fbc8.txt"]], "trash_entries": ["/remote.php/dav/trashbin/alice/trash/tv-65fbc8.txt.d1795960174"]}
+[PASS] C5d[Archive] Trash restore re-enters via commit
+    {"status": 201, "log": [{"seq": 25, "action": "create", "doc": "7fbcddfbdaf85a46", "path": "tv-65fbc8.txt", "content": "197c7c60ef8a8470a38d1a9212bdfde9cfe6fd4be910825fe6ac7880ac765d16", "size": 11}]}
+[PASS] B6/B7[ArchiveA] complete Chunked upload (complete): expect 1 version(s)
+    {"mkcol": 201, "chunks": [201, 201, 201], "move": 201, "move_err": null, "log": [[6, "create", "chunk-complete-65fbc8.bin", 12582912]], "bob_get": 200, "trace": [["writeStream", "3ff6764acb6020b8a911e85f0b8a23d9.ocTransferId2098864900.part"], ["commit", "3ff6764acb6020b8a911e85f0b8a23d9.ocTransferId2098864900.part"], ["rename", "3ff6764acb6020b8a911e85f0b8a23d9.ocTransferId2098864900.part"], ["commit", "chunk-complete-65fbc8.bin"]]}
+[PASS] B6/B7[ArchiveA] no-final-move Chunked upload (no-final-move): expect 0 version(s)
+    {"mkcol": 201, "chunks": [201, 201, 201], "move": null, "move_err": null, "log": [], "bob_get": 404, "trace": []}
+[PASS] B6/B7[ArchiveA] repeated-chunk Chunked upload (repeated-chunk): expect 1 version(s)
+    {"mkcol": 201, "chunks": [201, 201, 201, 204], "move": 201, "move_err": null, "log": [[7, "create", "chunk-repeated-chunk-65fbc8.bin", 12582912]], "bob_get": 200, "trace": [["writeStream", "ba447aa06956a5f4d7815e2906b136c8.ocTransferId2068630408.part"], ["commit", "ba447aa06956a5f4d7815e2906b136c8.ocTransferId2068630408.part"], ["rename", "ba447aa06956a5f4d7815e2906b136c8.ocTransferId2068630408.part"], ["commit", "chunk-repeated-chunk-65fbc8.bin"]]}
+[PASS] B6/B7[ArchiveA] reordered Chunked upload (reordered): expect 1 version(s)
+    {"mkcol": 201, "chunks": [201, 201, 201], "move": 201, "move_err": null, "log": [[8, "create", "chunk-reordered-65fbc8.bin", 12582912]], "bob_get": 200, "trace": [["writeStream", "124be62b5655d459add5c439ba252067.ocTransferId315987680.part"], ["commit", "124be62b5655d459add5c439ba252067.ocTransferId315987680.part"], ["rename", "124be62b5655d459add5c439ba252067.ocTransferId315987680.part"], ["commit", "chunk-reordered-65fbc8.bin"]]}
+[PASS] B6/B7[ArchiveA] wrong-total-length Chunked upload (wrong-total-length): expect 0 version(s)
+    {"mkcol": 201, "chunks": [201, 201, 201], "move": 400, "move_err": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<d:error xmlns:d=\"DAV:\" xmlns:s=\"http://sabredav.org/ns\">\n  <s:exception>Sabre\\DAV\\Exception\\BadRequest</s:exception>\n  <s:message>Chunks on server do not sum up", "log": [], "bob_get": 404, "trace": []}
+[PASS] B6[ArchiveA] overwrite Chunked overwrite keeps prior version
+    [{"action": "create", "content": "fd2cdbabf3844df177a329955eb5a2d176b17a3a5fb278d3e061ce5e7d5bdaa0"}, {"action": "write", "content": "5f92c5ab740ec1fe9c451a59505de363139125a8877cb1a23a6d4a74f5788c20"}]
+[PASS] C1[ArchiveA] Rename keeps document id
+    {"status": 201, "log": [{"seq": 11, "action": "rename", "doc": "07e8331923557df2", "path": "doc-renamed-65fbc8.txt", "content": "3bfc269594ef649228e9a74bab00f042efc91d5acc6fbee31a382e80d42388fe", "size": 2}]}
+[PASS] C4[ArchiveA] Directory rename re-paths each document history
+    {"status": 201, "log": [{"seq": 14, "action": "rename", "doc": "b50194dfeb57291b", "path": "dir2-65fbc8/a.txt", "content": "ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb", "size": 1}, {"seq": 15, "action": "rename", "doc": "9c353b5bbfc2ca31", "path": "dir2-65fbc8/b.txt", "content": "3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d", "size": 1}]}
+[PASS] C2a[ArchiveA] Copy inside archive is recorded
+    {"status": 201, "log": [{"seq": 16, "action": "copy", "doc": "3f345c74c9d22543", "path": "doc-copy-65fbc8.txt", "content": "3bfc269594ef649228e9a74bab00f042efc91d5acc6fbee31a382e80d42388fe", "size": 2}]}
+[PASS] C2[ArchiveA] Move-in / copy-in from home storage pass through the archive commit
+    {"move": 201, "copy": 201, "log": [{"seq": 17, "action": "create", "doc": "fb35f108cd5aeb68", "path": "moved-in-65fbc8.txt", "content": "61a094b97353a89b0a672817155f9a181037ab99db093012d8bb68221c6e5f64", "size": 9}, {"seq": 18, "action": "create", "doc": "c5d4c5611200d9db", "path": "copied-in-65fbc8.txt", "content": "f0d386ee7ee7293d1306af230e5f0f2fe95f1a1ea52c91fa1a26a0b82c00c9bd", "size": 16}], "trace": [["moveFromStorage", "moved-in-65fbc8.txt"], ["copyFromStorage", "moved-in-65fbc8.txt"], ["writeStream", "moved-in-65fbc8.txt"], ["commit", "moved-in-65fbc8.txt"], ["touch", "moved-in-65fbc8.txt"], ["copyFromStorage", "copied-in-65fbc8.txt"], ["writeStream", "copied-in-65fbc8.txt"], ["commit", "copied-in-65fbc8.txt"]]}
+[PASS] C3[ArchiveA] Move-out = copy-out + recorded retraction (archive unlink is reached)
+    {"status": 201, "log": [{"seq": 19, "action": "retract", "doc": "fb35f108cd5aeb68", "path": "moved-in-65fbc8.txt", "content": null, "size": null}], "trace": [["fopen", "moved-in-65fbc8.txt"], ["unlink", "moved-in-65fbc8.txt"]]}
+[INFO] C5a[ArchiveA] Native versions for archive files
+    {"versions_status": 207, "alice_versions": ["/remote.php/dav/versions/alice/versions/396/1795960202", "/remote.php/dav/versions/alice/versions/396/1795960203"], "bob_versions": ["/remote.php/dav/versions/bob/versions/396/1795960203"], "copies_in_home_files_versions": [["files_versions/ArchiveA/tv-65fbc8.txt.v1795960202"], ["files_versions/Archive/tv-65fbc8.txt.v1795960170"], ["files_versions/Archive/tv-65fbc8.txt.v1795960171"]]}
+[PASS] C5b[ArchiveA] Restoring a native version goes through archive commit
+    {"status": 201, "log": [{"seq": 22, "action": "write", "doc": "0bd8b249af11e93a", "path": "tv-65fbc8.txt", "content": "197c7c60ef8a8470a38d1a9212bdfde9cfe6fd4be910825fe6ac7880ac765d16", "size": 11}]}
+[PASS] C5c[ArchiveA] Delete in archive: retraction recorded? trashbin copy?
+    {"status": 204, "log": [{"seq": 23, "action": "retract", "doc": "0bd8b249af11e93a", "path": "tv-65fbc8.txt", "content": null, "size": null}], "trace": [["fopen", "tv-65fbc8.txt"], ["unlink", "tv-65fbc8.txt"]], "trash_entries": ["/remote.php/dav/trashbin/alice/trash/tv-65fbc8.txt.d1795960205"]}
+[PASS] C5d[ArchiveA] Trash restore re-enters via commit
+    {"status": 201, "log": [{"seq": 24, "action": "create", "doc": "ea3bbf058459d6c8", "path": "tv-65fbc8.txt", "content": "197c7c60ef8a8470a38d1a9212bdfde9cfe6fd4be910825fe6ac7880ac765d16", "size": 11}]}
+[CONFIRMED-RISK] C3-naive Observing wrapper over Local: are moves/deletes seen as writes/unlinks?
+    {"move_in": [201, ["__call:setMountOptions", "moveFromStorage"]], "move_out": [201, ["__call:setMountOptions", "isDeletable", "isDeletable", "__call:getSourcePath"]], "delete_to_trash": [204, ["__call:setMountOptions", "isDeletable", "isDeletable", "__call:getSourcePath"]]}
+[PASS] D[staged] Worker SIGKILL at 'staged' during overwrite
+    {"http": "connection error: ConnectionError", "new_log_records": 0, "get_while_locked": 423, "stale_locks_value_ttl": [["\"exclusive\"", "3598"], ["1", "3598"]], "after_crash": {"archive_digest": "44253443e7a5", "archive_size": 500, "nc_cache_size": 500, "dav_size": "500", "dav_etag": "6ecb6e43ba9c099c2adb", "get_status": 200, "get_digest": "44253443e7a5", "get_len": 500, "get_content_length_hdr": "35"}, "orphans_before": {"unreferenced_by_current": 7, "staging_files": 0}, "orphans_after": {"unreferenced_by_current": 7, "staging_files": 1}, "cache_consistent_after_crash": true, "after_files_scan": {"archive_digest": "44253443e7a5", "archive_size": 500, "nc_cache_size": 500, "dav_size": "500", "dav_etag": "6ecb6e43ba9c099c2adb", "get_status": 200, "get_digest": "44253443e7a5", "get_len": 500, "get_content_length_hdr": "35"}, "consistent_after_scan": true}
+[PASS] D[blob] Worker SIGKILL at 'blob' during overwrite
+    {"http": "connection error: ConnectionError", "new_log_records": 0, "get_while_locked": 423, "stale_locks_value_ttl": [["\"exclusive\"", "3598"], ["1", "3598"]], "after_crash": {"archive_digest": "44253443e7a5", "archive_size": 500, "nc_cache_size": 500, "dav_size": "500", "dav_etag": "a6282dd5d6122cc854ef", "get_status": 200, "get_digest": "44253443e7a5", "get_len": 500, "get_content_length_hdr": "35"}, "orphans_before": {"unreferenced_by_current": 7, "staging_files": 1}, "orphans_after": {"unreferenced_by_current": 8, "staging_files": 1}, "cache_consistent_after_crash": true, "after_files_scan": {"archive_digest": "44253443e7a5", "archive_size": 500, "nc_cache_size": 500, "dav_size": "500", "dav_etag": "a6282dd5d6122cc854ef", "get_status": 200, "get_digest": "44253443e7a5", "get_len": 500, "get_content_length_hdr": "35"}, "consistent_after_scan": true}
+[PASS] D[before_commit] Worker SIGKILL at 'before_commit' during overwrite
+    {"http": "connection error: ConnectionError", "new_log_records": 0, "get_while_locked": 423, "stale_locks_value_ttl": [["\"exclusive\"", "3598"], ["1", "3598"]], "after_crash": {"archive_digest": "44253443e7a5", "archive_size": 500, "nc_cache_size": 500, "dav_size": "500", "dav_etag": "1b69af1a3b2790966f26", "get_status": 200, "get_digest": "44253443e7a5", "get_len": 500, "get_content_length_hdr": "35"}, "orphans_before": {"unreferenced_by_current": 8, "staging_files": 1}, "orphans_after": {"unreferenced_by_current": 9, "staging_files": 1}, "cache_consistent_after_crash": true, "after_files_scan": {"archive_digest": "44253443e7a5", "archive_size": 500, "nc_cache_size": 500, "dav_size": "500", "dav_etag": "1b69af1a3b2790966f26", "get_status": 200, "get_digest": "44253443e7a5", "get_len": 500, "get_content_length_hdr": "35"}, "consistent_after_scan": true}
+[PARTIAL] D[after_commit] Worker SIGKILL at 'after_commit' during overwrite
+    {"http": "connection error: ConnectionError", "new_log_records": 1, "get_while_locked": 423, "stale_locks_value_ttl": [["1", "3598"], ["\"exclusive\"", "3598"]], "after_crash": {"archive_digest": "4093753857e8", "archive_size": 600, "nc_cache_size": 500, "dav_size": "500", "dav_etag": "be1da6b70a6697eb3112", "get_status": 200, "get_digest": "4093753857e8", "get_len": 600, "get_content_length_hdr": "37"}, "orphans_before": {"unreferenced_by_current": 9, "staging_files": 1}, "orphans_after": {"unreferenced_by_current": 10, "staging_files": 1}, "cache_consistent_after_crash": false, "after_files_scan": {"archive_digest": "4093753857e8", "archive_size": 600, "nc_cache_size": 600, "dav_size": "600", "dav_etag": "2733d1c0a539dc121118", "get_status": 200, "get_digest": "4093753857e8", "get_len": 600, "get_content_length_hdr": "37"}, "consistent_after_scan": true}
+[PASS] D6 Blob store write failure (stand-in for disk full) gives no false success
+    {"http": 400, "log": [], "state": {"archive_digest": "14e0ffdc8215", "archive_size": 4, "nc_cache_size": 4, "dav_size": "4", "dav_etag": "b080fee66f20e9b85203", "get_status": 200, "get_digest": "14e0ffdc8215", "get_len": 4, "get_content_length_hdr": "4"}}
+[PASS] D7 Evidence DB write failure gives no false success
+    {"http": 500, "log": [], "state": {"archive_digest": "14e0ffdc8215", "archive_size": 4, "nc_cache_size": 4, "dav_size": "4", "dav_etag": "b080fee66f20e9b85203", "get_status": 200, "get_digest": "14e0ffdc8215", "get_len": 4, "get_content_length_hdr": "4"}}
+[PASS] D8a 20 concurrent overwrites of one file (Alice+Bob)
+    {"http_codes": ["204", "204", "204", "204", "204", "204", "204", "204", "204", "423", "423", "423", "423", "423", "423", "423", "423", "423", "423", "423"], "log_records": 9, "success_responses": 9, "final": {"archive_digest": "51327a68c095", "archive_size": 350, "nc_cache_size": 350, "dav_size": "350", "dav_etag": "39072d799e0bb1c2dd8a", "get_status": 200, "get_digest": "51327a68c095", "get_len": 350, "get_content_length_hdr": "35"}}
+[PASS] D8b 20 concurrent creates of different files
+    {"codes": [201, 201, 201, 201, 201, 201, 201, 201, 201, 201, 201, 201, 201, 201, 201, 201, 201, 201, 201, 201], "log_records": 20}
+[PASS] G-100 100 sequential overwrites (Alice/Bob alternating), read-after-write each time
+    {"log_records": 100, "read_mismatches": 0}
+[INFO] D9 HTTP retry of an identical PUT
+    {"log_records": 2, "note": "no client operation id reaches the storage; a retry is a second write unless dedup is designed"}
+[PASS] 13-stale PUT with If-Match on a stale ETag is rejected before commit
+    {"status": 412, "log": []}
+[PASS] C6 Preview generation: does any path expose a mutable physical blob path?
+    {"preview_status": 404, "trace": [["fopen", "{\"mode\":\"r\"}"]]}
+[PASS-WITH-CAVEAT] E3 Delete the Nextcloud file cache for the archive and rebuild with files:scan
+    {"fileid_before": "545", "fileid_after": "583", "content_ok": true, "note": "file ids are cache-assigned; rebuilding changes them (breaks shares/comments/tags/links)"}
+[FAIL] A5/E5 App disable hides the archive (no fallback mount); re-enable + container restart keep storage id and file ids
+    {"while_disabled": {"alice_archive_listing_immediately": 207, "alice_archive_listing_after_3s": 404, "alice_file": 404, "preview_by_id": 404, "home_listing_has_Archive": true, "cache_rows_left": "47"}, "fileid": ["591", "591"], "storage_numeric_id": ["4", "4"]}
+[FAIL] F1 Independent Python verifier agrees with PHP producer on every record (incl. unicode names)
+    {"upload_status": {"Beschluss-\u00dc-\u00df.txt": 201, "emoji-\ud83d\udcc4.txt": 201, "quote-\"-back\\slash.txt": 400, "ls\u2028sep.txt": 201}, "records": 171, "errors": ["seq 171: head mismatch (path='ls\\u2028sep.txt')"]}
+[PASS] F3 Altered blob detected
+    {"errors": ["seq 1: content 2cf24dba5fb0 not found in blob store", "seq 171: head mismatch (path='ls\\u2028sep.txt')", "current 'shared-099259.txt': blob content altered"]}
+[PASS] F4 Root/DB-admin rewrites history and recomputes the chain
+    {"internal_check_errors": [], "against_external_head": ["external checkpoint seq 171 not in chain (history rewritten or truncated)"], "meaning": "internal chain alone cannot detect a full rewrite; the externally retained head does"}
+[CONFIRMED-RISK] F1b Canonicalization test vector: U+2028 in a string
+    {"php": "{\"p\":\"a\\u2028b/c\u00dc\"}", "python": "{\"p\":\"a\u2028b/c\u00dc\"}", "equal": false}
+[INFO] P1 Median PUT latency in ms (15 uploads each, single client, same container)
+    {"home/10000B": 338.0, "Archive/10000B": 349.1, "ArchiveA/10000B": 351.0, "home/5000000B": 355.6, "Archive/5000000B": 372.5, "ArchiveA/5000000B": 370.5}
+[PASS] A5/E5 App disable hides the archive (no fallback mount); re-enable + container restart keep storage id and file ids
+    {"while_disabled": {"alice_archive_listing_immediately": 207, "alice_archive_listing_after_5s": 404, "alice_file": 404, "preview_by_id": 404, "home_listing_has_Archive": false, "cache_rows_left": "83"}, "fileid": ["688", "688"], "storage_numeric_id": ["4", "4"]}
+Traceback (most recent call last):
+  File "/home/user/evaluation-nextcloud-audit-proof/tests/t_extra.py", line 88, in <module>
+    json.dump(RESULTS, open(f"results/extra-{'-'.join(which)}.json", "w"), indent=1)
+                       ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'results/extra-disable.json'

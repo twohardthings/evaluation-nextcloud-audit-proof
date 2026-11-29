@@ -1,0 +1,59 @@
+[
+ {
+  "id": "13-stale",
+  "title": "PUT with If-Match on a stale ETag is rejected before commit",
+  "verdict": "PASS",
+  "evidence": {
+   "status": 412,
+   "log": []
+  }
+ },
+ {
+  "id": "C6",
+  "title": "Preview generation: does any path expose a mutable physical blob path?",
+  "verdict": "PASS",
+  "evidence": {
+   "preview_status": 404,
+   "trace": [
+    [
+     "fopen",
+     "{\"mode\":\"r\"}"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "E3",
+  "title": "Delete the Nextcloud file cache for the archive and rebuild with files:scan",
+  "verdict": "PASS-WITH-CAVEAT",
+  "evidence": {
+   "fileid_before": "545",
+   "fileid_after": "583",
+   "content_ok": true,
+   "note": "file ids are cache-assigned; rebuilding changes them (breaks shares/comments/tags/links)"
+  }
+ },
+ {
+  "id": "A5/E5",
+  "title": "App disable hides the archive (no fallback mount); re-enable + container restart keep storage id and file ids",
+  "verdict": "FAIL",
+  "evidence": {
+   "while_disabled": {
+    "alice_archive_listing_immediately": 207,
+    "alice_archive_listing_after_3s": 404,
+    "alice_file": 404,
+    "preview_by_id": 404,
+    "home_listing_has_Archive": true,
+    "cache_rows_left": "47"
+   },
+   "fileid": [
+    "591",
+    "591"
+   ],
+   "storage_numeric_id": [
+    "4",
+    "4"
+   ]
+  }
+ }
+]
