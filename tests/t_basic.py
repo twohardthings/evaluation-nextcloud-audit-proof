@@ -20,10 +20,10 @@ def t_mount_access():
     c5 = S.get(f"{NC}/index.php/core/preview?fileId={fa}&x=32&y=32", auth=auth("clara")).status_code
     c6 = S.request("PROPFIND", f"{NC}/remote.php/dav/versions/clara/versions/{fa}", auth=auth("clara")).status_code
     c7 = S.get(f"{NC}/index.php/f/{fa}", auth=auth("clara"), allow_redirects=False)
-    ok = fa == fb and fa and c1 == 404 and c2 in (401, 403, 404) and c3 in (401, 403, 404) and fa not in c4.text and c5 in (403, 404) and c6 in (403, 404, 405)
+    ok = fa == fb and fa and c1 == 404 and c2 in (401, 403, 404) and c3 in (401, 403, 404) and c4.status_code == 207 and fa not in c4.text and c5 in (403, 404) and c6 in (403, 404, 405)
     record("A2-A4", "Alice and Bob share the archive; Clara cannot reach it", "PASS" if ok else "FAIL",
            {"fileid_alice": fa, "fileid_bob": fb, "clara_own_path": c1, "clara_alice_path": c2, "clara_get": c3,
-            "clara_search_hit": fa in c4.text, "clara_preview": c5, "clara_versions": c6,
+            "clara_search_status": c4.status_code, "clara_search_hit": fa in c4.text, "clara_preview": c5, "clara_versions": c6,
             "clara_f_route": [c7.status_code, c7.headers.get("Location")]})
 
 

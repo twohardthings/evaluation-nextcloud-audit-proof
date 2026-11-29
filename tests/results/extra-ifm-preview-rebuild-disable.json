@@ -23,7 +23,7 @@
   "title": "Preview generation: does any path expose a mutable physical blob path?",
   "verdict": "PASS",
   "evidence": {
-   "preview_status": 404,
+   "preview_status": 200,
    "trace": [
     [
      "fopen",
@@ -38,7 +38,7 @@
   "verdict": "PASS-WITH-CAVEAT",
   "evidence": {
    "fileid_before": "594",
-   "fileid_after": "653",
+   "fileid_after": "652",
    "content_ok": true,
    "note": "file ids are cache-assigned; rebuilding changes them (breaks shares/comments/tags/links)"
   }
@@ -54,11 +54,11 @@
     "alice_file": 404,
     "preview_by_id": 404,
     "home_listing_has_Archive": false,
-    "cache_rows_left": "69"
+    "cache_rows_left": "68"
    },
    "fileid": [
-    "662",
-    "662"
+    "661",
+    "661"
    ],
    "storage_numeric_id": [
     "4",

@@ -8,7 +8,8 @@ services:
   redis:
     image: redis:7-alpine
   app:
-    image: nextcloud:stable-apache
+    # exact image evaluated: nextcloud:stable-apache as of 2026-11-29 = Nextcloud 34.0.6, PHP 8.5.13
+    image: nextcloud@sha256:8aa4c77b39255e03788b3ea8c76b1a06a877d78d28f3f29fbc7287667f6407bf
     depends_on: [db, redis]
     ports: ["8080:80"]
     environment:

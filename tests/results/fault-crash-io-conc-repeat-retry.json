@@ -9,11 +9,11 @@
    "get_while_locked": 423,
    "stale_locks_value_ttl": [
     [
-     "\"exclusive\"",
+     "1",
      "3598"
     ],
     [
-     "1",
+     "\"exclusive\"",
      "3598"
     ]
    ],
@@ -22,7 +22,7 @@
     "archive_size": 500,
     "nc_cache_size": 500,
     "dav_size": "500",
-    "dav_etag": "7b4f9584b551db1a5abc",
+    "dav_etag": "4c75a03a6a66f6b66004",
     "get_status": 200,
     "get_digest": "44253443e7a5",
     "get_len": 500,
@@ -42,7 +42,7 @@
     "archive_size": 500,
     "nc_cache_size": 500,
     "dav_size": "500",
-    "dav_etag": "7b4f9584b551db1a5abc",
+    "dav_etag": "4c75a03a6a66f6b66004",
     "get_status": 200,
     "get_digest": "44253443e7a5",
     "get_len": 500,
@@ -61,11 +61,11 @@
    "get_while_locked": 423,
    "stale_locks_value_ttl": [
     [
-     "\"exclusive\"",
+     "1",
      "3598"
     ],
     [
-     "1",
+     "\"exclusive\"",
      "3598"
     ]
    ],
@@ -74,7 +74,7 @@
     "archive_size": 500,
     "nc_cache_size": 500,
     "dav_size": "500",
-    "dav_etag": "9eb4a08afcd3611d8853",
+    "dav_etag": "f6cfa03465b70aebd7fb",
     "get_status": 200,
     "get_digest": "44253443e7a5",
     "get_len": 500,
@@ -94,7 +94,7 @@
     "archive_size": 500,
     "nc_cache_size": 500,
     "dav_size": "500",
-    "dav_etag": "9eb4a08afcd3611d8853",
+    "dav_etag": "f6cfa03465b70aebd7fb",
     "get_status": 200,
     "get_digest": "44253443e7a5",
     "get_len": 500,
@@ -113,11 +113,11 @@
    "get_while_locked": 423,
    "stale_locks_value_ttl": [
     [
-     "\"exclusive\"",
+     "1",
      "3598"
     ],
     [
-     "1",
+     "\"exclusive\"",
      "3598"
     ]
    ],
@@ -126,7 +126,7 @@
     "archive_size": 500,
     "nc_cache_size": 500,
     "dav_size": "500",
-    "dav_etag": "8ab8c9cf5f4be00eaad5",
+    "dav_etag": "ee7c052c4cd8e240d382",
     "get_status": 200,
     "get_digest": "44253443e7a5",
     "get_len": 500,
@@ -146,7 +146,7 @@
     "archive_size": 500,
     "nc_cache_size": 500,
     "dav_size": "500",
-    "dav_etag": "8ab8c9cf5f4be00eaad5",
+    "dav_etag": "ee7c052c4cd8e240d382",
     "get_status": 200,
     "get_digest": "44253443e7a5",
     "get_len": 500,
@@ -165,11 +165,11 @@
    "get_while_locked": 423,
    "stale_locks_value_ttl": [
     [
-     "\"exclusive\"",
+     "1",
      "3598"
     ],
     [
-     "1",
+     "\"exclusive\"",
      "3598"
     ]
    ],
@@ -178,7 +178,7 @@
     "archive_size": 600,
     "nc_cache_size": 500,
     "dav_size": "500",
-    "dav_etag": "296594ac4dcbbfb451e4",
+    "dav_etag": "477b87228f6a40adddbc",
     "get_status": 200,
     "get_digest": "4093753857e8",
     "get_len": 600,
@@ -198,7 +198,7 @@
     "archive_size": 600,
     "nc_cache_size": 600,
     "dav_size": "600",
-    "dav_etag": "6783fe7f6e6d9e67b8f3",
+    "dav_etag": "77679ce9fb93b7e8e981",
     "get_status": 200,
     "get_digest": "4093753857e8",
     "get_len": 600,
@@ -219,7 +219,7 @@
     "archive_size": 4,
     "nc_cache_size": 4,
     "dav_size": "4",
-    "dav_etag": "733daa8c1cb4d5bc44d1",
+    "dav_etag": "48f58ed882e0594ee063",
     "get_status": 200,
     "get_digest": "14e0ffdc8215",
     "get_len": 4,
@@ -228,22 +228,47 @@
   }
  },
  {
+  "id": "D6b",
+  "title": "Failed copy-in over an existing archive file keeps it (no retraction)",
+  "verdict": "FAIL",
+  "evidence": {
+   "http": 403,
+   "log": [
+    [
+     "retract",
+     "iofail-512f00.txt"
+    ]
+   ],
+   "state": {
+    "archive_digest": null,
+    "archive_size": null,
+    "nc_cache_size": null,
+    "dav_size": null,
+    "dav_etag": null,
+    "get_status": 404,
+    "get_digest": null,
+    "get_len": null,
+    "get_content_length_hdr": "254"
+   }
+  }
+ },
+ {
   "id": "D7",
   "title": "Evidence DB write failure gives no false success",
-  "verdict": "PASS",
+  "verdict": "FAIL",
   "evidence": {
    "http": 500,
    "log": [],
    "state": {
-    "archive_digest": "14e0ffdc8215",
-    "archive_size": 4,
-    "nc_cache_size": 4,
-    "dav_size": "4",
-    "dav_etag": "733daa8c1cb4d5bc44d1",
-    "get_status": 200,
-    "get_digest": "14e0ffdc8215",
-    "get_len": 4,
-    "get_content_length_hdr": "4"
+    "archive_digest": null,
+    "archive_size": null,
+    "nc_cache_size": null,
+    "dav_size": null,
+    "dav_etag": null,
+    "get_status": 404,
+    "get_digest": null,
+    "get_len": null,
+    "get_content_length_hdr": "254"
    }
   }
  },
@@ -259,8 +284,8 @@
     "204",
     "204",
     "204",
-    "423",
-    "423",
+    "204",
+    "204",
     "423",
     "423",
     "423",
@@ -274,14 +299,14 @@
     "423",
     "423"
    ],
-   "log_records": 6,
-   "success_responses": 6,
+   "log_records": 8,
+   "success_responses": 8,
    "final": {
     "archive_digest": "7cf9c200978c",
     "archive_size": 380,
     "nc_cache_size": 380,
     "dav_size": "380",
-    "dav_etag": "5df0d665f3421d29de47",
+    "dav_etag": "6fa3bc998467d97eb701",
     "get_status": 200,
     "get_digest": "7cf9c200978c",
     "get_len": 380,
