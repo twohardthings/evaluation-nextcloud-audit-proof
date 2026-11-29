@@ -14,7 +14,7 @@
     ],
     [
      "1",
-     "3597"
+     "3598"
     ]
    ],
    "after_crash": {
@@ -22,7 +22,7 @@
     "archive_size": 500,
     "nc_cache_size": 500,
     "dav_size": "500",
-    "dav_etag": "caaf49201086be9d6199",
+    "dav_etag": "5c9f1191bba9437d3059",
     "get_status": 200,
     "get_digest": "44253443e7a5",
     "get_len": 500,
@@ -42,7 +42,7 @@
     "archive_size": 500,
     "nc_cache_size": 500,
     "dav_size": "500",
-    "dav_etag": "caaf49201086be9d6199",
+    "dav_etag": "5c9f1191bba9437d3059",
     "get_status": 200,
     "get_digest": "44253443e7a5",
     "get_len": 500,
@@ -66,7 +66,7 @@
     ],
     [
      "1",
-     "3597"
+     "3598"
     ]
    ],
    "after_crash": {
@@ -74,7 +74,7 @@
     "archive_size": 500,
     "nc_cache_size": 500,
     "dav_size": "500",
-    "dav_etag": "73661e7222e4a003e3f9",
+    "dav_etag": "98eed36cbedccc51fa60",
     "get_status": 200,
     "get_digest": "44253443e7a5",
     "get_len": 500,
@@ -94,7 +94,7 @@
     "archive_size": 500,
     "nc_cache_size": 500,
     "dav_size": "500",
-    "dav_etag": "73661e7222e4a003e3f9",
+    "dav_etag": "98eed36cbedccc51fa60",
     "get_status": 200,
     "get_digest": "44253443e7a5",
     "get_len": 500,
@@ -118,7 +118,7 @@
     ],
     [
      "1",
-     "3598"
+     "3596"
     ]
    ],
    "after_crash": {
@@ -126,7 +126,7 @@
     "archive_size": 500,
     "nc_cache_size": 500,
     "dav_size": "500",
-    "dav_etag": "7049fffe02c988d4b4b6",
+    "dav_etag": "25c69fb0910e219c19f0",
     "get_status": 200,
     "get_digest": "44253443e7a5",
     "get_len": 500,
@@ -146,7 +146,7 @@
     "archive_size": 500,
     "nc_cache_size": 500,
     "dav_size": "500",
-    "dav_etag": "7049fffe02c988d4b4b6",
+    "dav_etag": "25c69fb0910e219c19f0",
     "get_status": 200,
     "get_digest": "44253443e7a5",
     "get_len": 500,
@@ -165,12 +165,12 @@
    "get_while_locked": 423,
    "stale_locks_value_ttl": [
     [
-     "1",
+     "\"exclusive\"",
      "3598"
     ],
     [
-     "\"exclusive\"",
-     "3597"
+     "1",
+     "3596"
     ]
    ],
    "after_crash": {
@@ -178,7 +178,7 @@
     "archive_size": 600,
     "nc_cache_size": 500,
     "dav_size": "500",
-    "dav_etag": "6fc87d2081347e33eef3",
+    "dav_etag": "888a973e587aa650f281",
     "get_status": 200,
     "get_digest": "4093753857e8",
     "get_len": 600,
@@ -198,7 +198,7 @@
     "archive_size": 600,
     "nc_cache_size": 600,
     "dav_size": "600",
-    "dav_etag": "7c8b8279cb232a95dce8",
+    "dav_etag": "ab764b69e078d6c41919",
     "get_status": 200,
     "get_digest": "4093753857e8",
     "get_len": 600,
@@ -219,7 +219,7 @@
     "archive_size": 4,
     "nc_cache_size": 4,
     "dav_size": "4",
-    "dav_etag": "55bd1b41fd88ebae2d77",
+    "dav_etag": "da325b0ed592923134b5",
     "get_status": 200,
     "get_digest": "14e0ffdc8215",
     "get_len": 4,
@@ -240,7 +240,7 @@
    "log": [
     [
      "retract",
-     "iofail-572f22.txt"
+     "iofail-c8c0ac.txt"
     ]
    ],
    "state": {
@@ -276,7 +276,7 @@
     "archive_size": 4,
     "nc_cache_size": 4,
     "dav_size": "4",
-    "dav_etag": "d2af6a347e2064472de5",
+    "dav_etag": "f64fdafc8052478bb351",
     "get_status": 200,
     "get_digest": "14e0ffdc8215",
     "get_len": 4,
@@ -296,7 +296,7 @@
     "archive_size": 4,
     "nc_cache_size": 4,
     "dav_size": "4",
-    "dav_etag": "3f57a1193aa7d52ac4ae",
+    "dav_etag": "1f396f4d932722f4d298",
     "get_status": 200,
     "get_digest": "14e0ffdc8215",
     "get_len": 4,
@@ -334,14 +334,14 @@
    "log_records": 8,
    "success_responses": 8,
    "final": {
-    "archive_digest": "51327a68c095",
-    "archive_size": 350,
-    "nc_cache_size": 350,
-    "dav_size": "350",
-    "dav_etag": "708fc779c535979c5e74",
+    "archive_digest": "7cf9c200978c",
+    "archive_size": 380,
+    "nc_cache_size": 380,
+    "dav_size": "380",
+    "dav_etag": "dbcdb7bc5d998824437d",
     "get_status": 200,
-    "get_digest": "51327a68c095",
-    "get_len": 350,
+    "get_digest": "7cf9c200978c",
+    "get_len": 380,
     "get_content_length_hdr": "35"
    },
    "verifier": {
