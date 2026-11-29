@@ -103,4 +103,21 @@ foreach (['rmdir' => fn() => $s->rmdir('race'), 'rename' => fn() => $s->rename('
 		&& $pdo->query("SELECT count(*) FROM nodes WHERE path LIKE 'race%/child.txt'")->fetchColumn() == 0;
 	if ($s->is_dir('race-moved')) { $s->rmdir('race-moved'); }
 }
+// 9. another caller changes state between a check and the write lock (rename source removed, copy target parent removed)
+$once = function (string $at, callable $fn) { ArchiveStorage::$testHook = function ($p) use ($at, $fn) {
+	if ($p === $at) { ArchiveStorage::$testHook = null; $fn(); } }; };
+$s->file_put_contents('rsrc.txt', 'source'); $s->file_put_contents('rdst.txt', 'target');
+$once('rename_before_lock', fn() => $s->unlink('rsrc.txt'));
+$before = $n();
+$out['rename_source_vanished_ret'] = $s->rename('rsrc.txt', 'rdst.txt');
+$out['rename_source_vanished_target_kept'] = $s->file_get_contents('rdst.txt') === 'target'
+	&& $pdo->query("SELECT count(*) FROM log WHERE seq > $before AND path = 'rdst.txt'")->fetchColumn() == 0;
+$s->mkdir('cpar'); $s->file_put_contents('csrc.txt', 'copy me');
+$once('copy_before_lock', fn() => $s->rmdir('cpar'));
+$before = $n();
+$out['copy_parent_vanished_ret'] = $s->copy('csrc.txt', 'cpar/child.txt');
+$out['copy_parent_vanished_clean'] = !$s->file_exists('cpar/child.txt')
+	&& $pdo->query("SELECT count(*) FROM nodes WHERE path = 'cpar/child.txt'")->fetchColumn() == 0
+	&& $pdo->query("SELECT count(*) FROM log WHERE seq > $before AND path = 'cpar/child.txt'")->fetchColumn() == 0;
+ArchiveStorage::$testHook = null;
 echo json_encode($out, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), "\n";

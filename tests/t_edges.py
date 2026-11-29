@@ -28,6 +28,9 @@ cases = [
      out["parent_rmdir_during_stage"] == "OCA\\EvidenceArchive\\Storage\\CommitFailedException"
      and out["parent_rename_during_stage"] == "OCA\\EvidenceArchive\\Storage\\CommitFailedException"
      and out["parent_rmdir_during_stage_clean"] and out["parent_rename_during_stage_clean"]),
+    ("G7b", "State changed by another caller between a check and the write lock: rename of a vanished source and copy under a vanished parent are refused",
+     out["rename_source_vanished_ret"] is False and out["rename_source_vanished_target_kept"]
+     and out["copy_parent_vanished_ret"] is False and out["copy_parent_vanished_clean"]),
     ("G8", "getLocalFile() temp copies of descendants are dropped on directory rename and rmdir",
      out["localfile_gone_after_dir_rename"] and out["localfile_gone_after_rmdir"]
      and out["localfile_after_dir_rename_and_rmdir"] == ["first", "second", "third"]),

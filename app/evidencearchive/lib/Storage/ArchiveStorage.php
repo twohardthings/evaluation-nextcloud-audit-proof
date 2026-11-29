@@ -79,6 +79,15 @@ class ArchiveStorage extends Common implements IReliableEtagStorage {
 	}
 
 	/** Test-only fail point: file /var/www/archive/failpoint contains "<archive>:<point>". Consumed once. */
+	/** Test seam: lets tests/php/storage_edges.php interleave another caller between a check and its write lock. */
+	public static ?\Closure $testHook = null;
+
+	private function hook(string $point): void {
+		if (self::$testHook !== null) {
+			(self::$testHook)($point);
+		}
+	}
+
 	private function failpoint(string $point): void {
 		$f = '/var/www/archive/failpoint';
 		if (is_file($f) && trim((string)@file_get_contents($f)) === $this->archive . ':' . $point) {
@@ -354,11 +363,15 @@ class ArchiveStorage extends Common implements IReliableEtagStorage {
 	public function mkdir(string $path): bool {
 		$this->t('mkdir', $path);
 		$path = self::norm($path);
+		$pdo = $this->db();
+		$pdo->exec('BEGIN IMMEDIATE'); // check and insert under one write lock
 		if ($this->node($path) || !$this->parentExists($path)) {
+			$pdo->exec('ROLLBACK');
 			return false;
 		}
-		$this->db()->prepare('INSERT INTO nodes (path,type,mtime,etag) VALUES (?,?,?,?)')
+		$pdo->prepare('INSERT INTO nodes (path,type,mtime,etag) VALUES (?,?,?,?)')
 			->execute([$path, 'dir', time(), uniqid()]);
+		$pdo->exec('COMMIT');
 		return true;
 	}
 
@@ -371,6 +384,11 @@ class ArchiveStorage extends Common implements IReliableEtagStorage {
 		}
 		$pdo = $this->db();
 		$pdo->exec('BEGIN IMMEDIATE');
+		$n = $this->node($path); // re-read under the write lock
+		if (!$n || $n['type'] !== 'dir') {
+			$pdo->exec('ROLLBACK');
+			return false;
+		}
 		// literal prefix match (no LIKE: '_' and '%' in names must not act as wildcards)
 		$st = $pdo->prepare("SELECT * FROM nodes WHERE substr(path,1,?)=? AND type='file' AND partial=0");
 		$st->execute([mb_strlen($path) + 1, $path . '/']);
@@ -395,6 +413,11 @@ class ArchiveStorage extends Common implements IReliableEtagStorage {
 		}
 		$pdo = $this->db();
 		$pdo->exec('BEGIN IMMEDIATE');
+		$n = $this->node($path); // re-read under the write lock: it may have been removed or replaced meanwhile
+		if (!$n || $n['type'] !== 'file') {
+			$pdo->exec('ROLLBACK');
+			return $n !== null && $this->rmdir($path);
+		}
 		if (!$n['partial']) {
 			$this->append('retract', $n['doc'], $path, null, null); // blob is kept
 		}
@@ -433,8 +456,16 @@ class ArchiveStorage extends Common implements IReliableEtagStorage {
 			return false; // missing source, root, or source and target overlap (descendant or ancestor)
 		}
 		$pdo = $this->db();
+		$this->hook('rename_before_lock');
 		$pdo->exec('BEGIN IMMEDIATE');
 		try {
+			// re-validate under the write lock: another caller may have removed or moved the source,
+			// or removed the target's parent, since the checks above
+			$src = $this->node($source);
+			if (!$src || !$this->parentExists($target)) {
+				$pdo->exec('ROLLBACK');
+				return false;
+			}
 			$dst = $this->node($target);
 			if ($dst && $dst['type'] !== $src['type']) {
 				$pdo->exec('ROLLBACK');
@@ -506,7 +537,13 @@ class ArchiveStorage extends Common implements IReliableEtagStorage {
 		}
 		// Content-addressed reuse of the immutable blob, new document identity.
 		$pdo = $this->db();
+		$this->hook('copy_before_lock');
 		$pdo->exec('BEGIN IMMEDIATE');
+		$src = $this->node($sn); // re-validate source and target parent under the write lock
+		if (!$src || $src['type'] !== 'file' || $src['partial'] || !$this->parentExists($t)) {
+			$pdo->exec('ROLLBACK');
+			return false;
+		}
 		$dst = $this->node($t);
 		if ($dst && $dst['type'] === 'dir') {
 			$pdo->exec('ROLLBACK');
