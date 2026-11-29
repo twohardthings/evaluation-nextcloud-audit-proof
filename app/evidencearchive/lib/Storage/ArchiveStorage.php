@@ -366,7 +366,10 @@ class ArchiveStorage extends Common implements IReliableEtagStorage {
 		$stream = fopen('php://temp', 'w+b');
 		$size = is_string($data) ? fwrite($stream, $data) : stream_copy_to_stream($data, $stream);
 		// a short write (temp space or file-size limit) must not become the "expected" size of the commit
-		$complete = is_string($data) ? $size === strlen($data) : ($size !== false && feof($data));
+		// For a resource, feof() alone is not enough: stream_copy_to_stream() on a plain file can copy everything
+		// without setting EOF, so probe for one more byte (none left = complete).
+		$complete = is_string($data) ? $size === strlen($data)
+			: ($size !== false && (feof($data) || (fread($data, 1) === '' && feof($data))));
 		if (!$complete) {
 			$this->t('file_put_contents_failed', $path, ['e' => 'incomplete staging copy']);
 			fclose($stream);
