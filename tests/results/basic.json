@@ -29,8 +29,8 @@
     {
      "seq": 2,
      "action": "create",
-     "doc": "4ece101d355e42ba",
-     "path": "res-00f342.txt",
+     "doc": "b5c77f50a6efa82d",
+     "path": "res-428f49.txt",
      "content": "fc0beff067816c0e098e3865b8f9e0e76cfbbcc923411cbb2d3866640b4ed697",
      "size": 290
     }
@@ -51,8 +51,8 @@
     {
      "seq": 3,
      "action": "write",
-     "doc": "4ece101d355e42ba",
-     "path": "res-00f342.txt",
+     "doc": "b5c77f50a6efa82d",
+     "path": "res-428f49.txt",
      "content": "5554b4485bfb7847af89435e45df8467e02e365ad2a11d24bb8dd591f1d2c763",
      "size": 290
     }
@@ -74,8 +74,8 @@
     {
      "seq": 4,
      "action": "create",
-     "doc": "ac052a5314fe3b2d",
-     "path": "empty-00f342.txt",
+     "doc": "2f9b09147a81d69a",
+     "path": "empty-428f49.txt",
      "content": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
      "size": 0
     }
@@ -87,8 +87,8 @@
   "title": "Same size + same mtime, different bytes: ETag changes, Bob sees new bytes",
   "verdict": "PASS",
   "evidence": {
-   "etag1": "44e9efff95f4a0135cea",
-   "etag2": "6917160593de4dd9f76a",
+   "etag1": "ae3676108948359beab9",
+   "etag2": "74a476d308be3683d09c",
    "size": "15",
    "mtime": "Tue, 14 Nov 2023 22:13:20 GMT",
    "bob_body": "Amount: 900 EUR"
@@ -125,8 +125,8 @@
     {
      "seq": 1,
      "action": "create",
-     "doc": "8120fb31dc6a0658",
-     "path": "res-00f342.txt",
+     "doc": "548b15cfa2d6ecf0",
+     "path": "res-428f49.txt",
      "content": "fc0beff067816c0e098e3865b8f9e0e76cfbbcc923411cbb2d3866640b4ed697",
      "size": 290
     }
@@ -149,8 +149,8 @@
     {
      "seq": 2,
      "action": "write",
-     "doc": "8120fb31dc6a0658",
-     "path": "res-00f342.txt",
+     "doc": "548b15cfa2d6ecf0",
+     "path": "res-428f49.txt",
      "content": "5554b4485bfb7847af89435e45df8467e02e365ad2a11d24bb8dd591f1d2c763",
      "size": 290
     }
@@ -172,8 +172,8 @@
     {
      "seq": 3,
      "action": "create",
-     "doc": "a2c429d016824e90",
-     "path": "empty-00f342.txt",
+     "doc": "408f513a7c0d14ae",
+     "path": "empty-428f49.txt",
      "content": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
      "size": 0
     }
@@ -185,8 +185,8 @@
   "title": "Same size + same mtime, different bytes: ETag changes, Bob sees new bytes",
   "verdict": "PASS",
   "evidence": {
-   "etag1": "a846016d86949114968a",
-   "etag2": "2948bfa6a100e52dcd9d",
+   "etag1": "61a22e682376b31dcabe",
+   "etag2": "45a498928cc82af6f064",
    "size": "15",
    "mtime": "Tue, 14 Nov 2023 22:13:20 GMT",
    "bob_body": "Amount: 900 EUR"

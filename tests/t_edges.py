@@ -1,0 +1,29 @@
+"""Storage-level edge cases (direct ArchiveStorage calls) plus an independent verifier run on the result."""
+import json, uuid
+from lib import *
+
+arch = f"edge-{uuid.uuid4().hex[:6]}"
+subprocess.run(COMPOSE + ["cp", "php/storage_edges.php", "app:/tmp/"], check=True, capture_output=True)
+out = json.loads(sh(f"php /tmp/storage_edges.php {arch}", user="www-data"))
+dd = out["dir_over_dir_log"]
+cases = [
+    ("G1", "A '.part' name on the Candidate B mount is logged like any document", out["part_name_logged"]),
+    ("G2", "rename(x, x) is a no-op (no retraction, file still readable)",
+     out["self_rename_ret"] and out["self_rename_no_record"] and out["self_rename_still_readable"]),
+    ("G3", "Directory replaced by rename: its committed documents are retracted",
+     out["dir_over_dir_ret"] and ["retract", "dst/old.txt"] in dd and ["rename", "dst/a.txt"] in dd),
+    ("G4", "File onto directory and directory into its own subtree are refused",
+     out["rename_file_onto_dir"] is False and out["rename_into_own_subtree"] is False),
+    ("G5", "copy() onto a directory is refused and leaves the directory intact",
+     out["copy_onto_dir_ret"] is False and out["copy_onto_dir_no_record"] and out["dir_still_dir"]),
+    ("G6", "Directory ETags are stable and change only when the subtree changes",
+     out["dir_etag_stable"] and out["dir_etag_changes_on_child_write"] and out["root_etag_changes_on_any_write"] and out["sibling_etag_unchanged"]),
+    ("G8", "getLocalFile() temp copies of descendants are dropped on directory rename and rmdir",
+     out["localfile_after_dir_rename_and_rmdir"] == ["first", "second", "third"]),
+]
+for cid, title, ok in cases:
+    record(cid, title, "PASS" if ok else "FAIL", out)
+vr = verify_export(arch)
+record("G9", "Independent verifier accepts the edge-case archive (chain, sizes, pointer replay)",
+       "PASS" if not vr["errors"] else "FAIL", {"records": vr["records"], "errors": vr["errors"][:5]})
+json.dump(RESULTS, open("results/edges.json", "w"), indent=1)

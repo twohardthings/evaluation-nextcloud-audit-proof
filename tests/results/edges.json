@@ -1,0 +1,263 @@
+[
+ {
+  "id": "G1",
+  "title": "A '.part' name on the Candidate B mount is logged like any document",
+  "verdict": "PASS",
+  "evidence": {
+   "part_name_logged": true,
+   "self_rename_ret": true,
+   "self_rename_no_record": true,
+   "self_rename_still_readable": true,
+   "dir_over_dir_ret": true,
+   "dir_over_dir_log": [
+    [
+     "retract",
+     "dst/old.txt"
+    ],
+    [
+     "rename",
+     "dst/a.txt"
+    ]
+   ],
+   "rename_file_onto_dir": false,
+   "rename_into_own_subtree": false,
+   "copy_onto_dir_ret": false,
+   "copy_onto_dir_no_record": true,
+   "dir_still_dir": true,
+   "dir_etag_stable": true,
+   "dir_etag_changes_on_child_write": true,
+   "root_etag_changes_on_any_write": true,
+   "sibling_etag_unchanged": true,
+   "localfile_after_dir_rename_and_rmdir": [
+    "first",
+    "second",
+    "third"
+   ]
+  }
+ },
+ {
+  "id": "G2",
+  "title": "rename(x, x) is a no-op (no retraction, file still readable)",
+  "verdict": "PASS",
+  "evidence": {
+   "part_name_logged": true,
+   "self_rename_ret": true,
+   "self_rename_no_record": true,
+   "self_rename_still_readable": true,
+   "dir_over_dir_ret": true,
+   "dir_over_dir_log": [
+    [
+     "retract",
+     "dst/old.txt"
+    ],
+    [
+     "rename",
+     "dst/a.txt"
+    ]
+   ],
+   "rename_file_onto_dir": false,
+   "rename_into_own_subtree": false,
+   "copy_onto_dir_ret": false,
+   "copy_onto_dir_no_record": true,
+   "dir_still_dir": true,
+   "dir_etag_stable": true,
+   "dir_etag_changes_on_child_write": true,
+   "root_etag_changes_on_any_write": true,
+   "sibling_etag_unchanged": true,
+   "localfile_after_dir_rename_and_rmdir": [
+    "first",
+    "second",
+    "third"
+   ]
+  }
+ },
+ {
+  "id": "G3",
+  "title": "Directory replaced by rename: its committed documents are retracted",
+  "verdict": "PASS",
+  "evidence": {
+   "part_name_logged": true,
+   "self_rename_ret": true,
+   "self_rename_no_record": true,
+   "self_rename_still_readable": true,
+   "dir_over_dir_ret": true,
+   "dir_over_dir_log": [
+    [
+     "retract",
+     "dst/old.txt"
+    ],
+    [
+     "rename",
+     "dst/a.txt"
+    ]
+   ],
+   "rename_file_onto_dir": false,
+   "rename_into_own_subtree": false,
+   "copy_onto_dir_ret": false,
+   "copy_onto_dir_no_record": true,
+   "dir_still_dir": true,
+   "dir_etag_stable": true,
+   "dir_etag_changes_on_child_write": true,
+   "root_etag_changes_on_any_write": true,
+   "sibling_etag_unchanged": true,
+   "localfile_after_dir_rename_and_rmdir": [
+    "first",
+    "second",
+    "third"
+   ]
+  }
+ },
+ {
+  "id": "G4",
+  "title": "File onto directory and directory into its own subtree are refused",
+  "verdict": "PASS",
+  "evidence": {
+   "part_name_logged": true,
+   "self_rename_ret": true,
+   "self_rename_no_record": true,
+   "self_rename_still_readable": true,
+   "dir_over_dir_ret": true,
+   "dir_over_dir_log": [
+    [
+     "retract",
+     "dst/old.txt"
+    ],
+    [
+     "rename",
+     "dst/a.txt"
+    ]
+   ],
+   "rename_file_onto_dir": false,
+   "rename_into_own_subtree": false,
+   "copy_onto_dir_ret": false,
+   "copy_onto_dir_no_record": true,
+   "dir_still_dir": true,
+   "dir_etag_stable": true,
+   "dir_etag_changes_on_child_write": true,
+   "root_etag_changes_on_any_write": true,
+   "sibling_etag_unchanged": true,
+   "localfile_after_dir_rename_and_rmdir": [
+    "first",
+    "second",
+    "third"
+   ]
+  }
+ },
+ {
+  "id": "G5",
+  "title": "copy() onto a directory is refused and leaves the directory intact",
+  "verdict": "PASS",
+  "evidence": {
+   "part_name_logged": true,
+   "self_rename_ret": true,
+   "self_rename_no_record": true,
+   "self_rename_still_readable": true,
+   "dir_over_dir_ret": true,
+   "dir_over_dir_log": [
+    [
+     "retract",
+     "dst/old.txt"
+    ],
+    [
+     "rename",
+     "dst/a.txt"
+    ]
+   ],
+   "rename_file_onto_dir": false,
+   "rename_into_own_subtree": false,
+   "copy_onto_dir_ret": false,
+   "copy_onto_dir_no_record": true,
+   "dir_still_dir": true,
+   "dir_etag_stable": true,
+   "dir_etag_changes_on_child_write": true,
+   "root_etag_changes_on_any_write": true,
+   "sibling_etag_unchanged": true,
+   "localfile_after_dir_rename_and_rmdir": [
+    "first",
+    "second",
+    "third"
+   ]
+  }
+ },
+ {
+  "id": "G6",
+  "title": "Directory ETags are stable and change only when the subtree changes",
+  "verdict": "PASS",
+  "evidence": {
+   "part_name_logged": true,
+   "self_rename_ret": true,
+   "self_rename_no_record": true,
+   "self_rename_still_readable": true,
+   "dir_over_dir_ret": true,
+   "dir_over_dir_log": [
+    [
+     "retract",
+     "dst/old.txt"
+    ],
+    [
+     "rename",
+     "dst/a.txt"
+    ]
+   ],
+   "rename_file_onto_dir": false,
+   "rename_into_own_subtree": false,
+   "copy_onto_dir_ret": false,
+   "copy_onto_dir_no_record": true,
+   "dir_still_dir": true,
+   "dir_etag_stable": true,
+   "dir_etag_changes_on_child_write": true,
+   "root_etag_changes_on_any_write": true,
+   "sibling_etag_unchanged": true,
+   "localfile_after_dir_rename_and_rmdir": [
+    "first",
+    "second",
+    "third"
+   ]
+  }
+ },
+ {
+  "id": "G8",
+  "title": "getLocalFile() temp copies of descendants are dropped on directory rename and rmdir",
+  "verdict": "PASS",
+  "evidence": {
+   "part_name_logged": true,
+   "self_rename_ret": true,
+   "self_rename_no_record": true,
+   "self_rename_still_readable": true,
+   "dir_over_dir_ret": true,
+   "dir_over_dir_log": [
+    [
+     "retract",
+     "dst/old.txt"
+    ],
+    [
+     "rename",
+     "dst/a.txt"
+    ]
+   ],
+   "rename_file_onto_dir": false,
+   "rename_into_own_subtree": false,
+   "copy_onto_dir_ret": false,
+   "copy_onto_dir_no_record": true,
+   "dir_still_dir": true,
+   "dir_etag_stable": true,
+   "dir_etag_changes_on_child_write": true,
+   "root_etag_changes_on_any_write": true,
+   "sibling_etag_unchanged": true,
+   "localfile_after_dir_rename_and_rmdir": [
+    "first",
+    "second",
+    "third"
+   ]
+  }
+ },
+ {
+  "id": "G9",
+  "title": "Independent verifier accepts the edge-case archive (chain, sizes, pointer replay)",
+  "verdict": "PASS",
+  "evidence": {
+   "records": 14,
+   "errors": []
+  }
+ }
+]

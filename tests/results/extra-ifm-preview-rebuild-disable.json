@@ -13,8 +13,10 @@
   "title": "20x: two writes within the same second still change the ETag; stale If-Match always 412",
   "verdict": "PASS",
   "evidence": {
+   "rounds": 20,
+   "setup_ok": 20,
+   "same_second_rounds": 7,
    "etag_changed_and_412": 20,
-   "of": 20,
    "note": "requires the storage to implement OCP\\Files\\Storage\\IReliableEtagStorage; without it ~25% of rounds kept the old ETag"
   }
  },
@@ -38,7 +40,7 @@
   "verdict": "PASS-WITH-CAVEAT",
   "evidence": {
    "fileid_before": "594",
-   "fileid_after": "652",
+   "fileid_after": "653",
    "content_ok": true,
    "note": "file ids are cache-assigned; rebuilding changes them (breaks shares/comments/tags/links)"
   }
@@ -54,11 +56,11 @@
     "alice_file": 404,
     "preview_by_id": 404,
     "home_listing_has_Archive": false,
-    "cache_rows_left": "68"
+    "cache_rows_left": "69"
    },
    "fileid": [
-    "661",
-    "661"
+    "662",
+    "662"
    ],
    "storage_numeric_id": [
     "4",

@@ -99,8 +99,12 @@ class ArchiveStorage extends Common implements IReliableEtagStorage {
 		return $r ?: null;
 	}
 
-	private static function isPart(string $path): bool {
-		return str_ends_with($path, '.part');
+	/**
+	 * Only Nextcloud's own DAV staging files (Candidate A mounts) are handled as uncommitted part files.
+	 * Any other name ending in ".part" is an ordinary document and must be logged like every other write.
+	 */
+	private function isPart(string $path): bool {
+		return $this->partfile && preg_match('/\.ocTransferId\d+\.part$/', $path) === 1;
 	}
 
 	public static function canon(array $rec): string {
@@ -120,6 +124,17 @@ class ArchiveStorage extends Common implements IReliableEtagStorage {
 		$pdo->prepare('INSERT INTO log (seq,action,doc,path,content,size,prev,head,ts,req) VALUES (?,?,?,?,?,?,?,?,?,?)')
 			->execute([$seq, $action, $doc, $path, $digest, $size, $prev, $head, time(), $this->req()]);
 		return $head;
+	}
+
+	/** Drop cached temp copies (LocalTempFileTrait) of $path and everything below it, whatever key spelling was used. */
+	private function forgetCached(string $path): void {
+		$p = self::norm($path);
+		foreach (array_keys($this->cachedFiles) as $key) {
+			$k = self::norm((string)$key);
+			if ($p === '' || $k === $p || str_starts_with($k, $p . '/')) {
+				unset($this->cachedFiles[$key]);
+			}
+		}
 	}
 
 	private function parentExists(string $path): bool {
@@ -173,7 +188,7 @@ class ArchiveStorage extends Common implements IReliableEtagStorage {
 			$pdo->exec('ROLLBACK');
 			throw $e;
 		}
-		$this->removeCachedFile($path);
+		$this->forgetCached($path);
 		$this->t('commit', $path, ['digest' => $digest, 'size' => $size, 'partial' => $partial]);
 		$this->failpoint('after_commit');
 		return $size;
@@ -198,7 +213,19 @@ class ArchiveStorage extends Common implements IReliableEtagStorage {
 		if (!$n) {
 			return false;
 		}
-		return $n['type'] === 'dir' ? uniqid() : $n['etag'];
+		if ($n['type'] !== 'dir') {
+			return $n['etag'];
+		}
+		// Stable directory ETag (IReliableEtagStorage): a digest over the subtree's paths and etags. It changes
+		// exactly when a descendant is created, written, renamed or removed. O(subtree) per call: fine for a probe.
+		$p = self::norm($path);
+		$st = $this->db()->prepare("SELECT path, etag FROM nodes WHERE path=? OR (? = '' AND path<>'') OR substr(path,1,?)=? ORDER BY path");
+		$st->execute([$p, $p, mb_strlen($p) + 1, $p . '/']);
+		$h = hash_init('sha256');
+		foreach ($st->fetchAll(\PDO::FETCH_NUM) as [$cp, $ce]) {
+			hash_update($h, $cp . "\0" . $ce . "\n");
+		}
+		return substr(hash_final($h), 0, 20);
 	}
 
 	public function getLocalFile(string $path): string|false {
@@ -265,7 +292,7 @@ class ArchiveStorage extends Common implements IReliableEtagStorage {
 			$this->db();
 			$staging = $this->root . '/staging/' . bin2hex(random_bytes(16));
 			$fh = fopen($staging, 'wb');
-			$partial = self::isPart($path);
+			$partial = $this->isPart($path);
 			// fclose() of a writable stream cannot report a failed commit back to the caller.
 			return CallbackWrapper::wrap($fh, null, null, function () use ($path, $staging, $partial): void {
 				try {
@@ -302,7 +329,7 @@ class ArchiveStorage extends Common implements IReliableEtagStorage {
 			@unlink($staging);
 			throw new GenericFileException('copy failed');
 		}
-		return $this->commit($path, $staging, $size, self::isPart($path));
+		return $this->commit($path, $staging, $size, $this->isPart($path));
 	}
 
 	public function file_put_contents(string $path, mixed $data): int|float|false {
@@ -339,6 +366,7 @@ class ArchiveStorage extends Common implements IReliableEtagStorage {
 		}
 		$pdo->prepare('DELETE FROM nodes WHERE path=? OR substr(path,1,?)=?')->execute([$path, mb_strlen($path) + 1, $path . '/']);
 		$pdo->exec('COMMIT');
+		$this->forgetCached($path);
 		return true;
 	}
 
@@ -359,7 +387,7 @@ class ArchiveStorage extends Common implements IReliableEtagStorage {
 		}
 		$pdo->prepare('DELETE FROM nodes WHERE path=?')->execute([$path]);
 		$pdo->exec('COMMIT');
-		$this->removeCachedFile($path);
+		$this->forgetCached($path);
 		return true;
 	}
 
@@ -370,7 +398,7 @@ class ArchiveStorage extends Common implements IReliableEtagStorage {
 			$staging = $this->root . '/staging/' . bin2hex(random_bytes(16));
 			$this->db();
 			touch($staging);
-			$this->commit($path, $staging, 0, self::isPart($path));
+			$this->commit($path, $staging, 0, $this->isPart($path));
 		}
 		$this->db()->prepare('UPDATE nodes SET mtime=? WHERE path=?')->execute([$mtime ?? time(), self::norm($path)]);
 		return true;
@@ -380,15 +408,22 @@ class ArchiveStorage extends Common implements IReliableEtagStorage {
 		$this->t('rename', $source, ['target' => $target]);
 		$source = self::norm($source);
 		$target = self::norm($target);
+		if ($source === $target) {
+			return $this->file_exists($source); // no-op: must not retract the document it would "replace"
+		}
 		$src = $this->node($source);
-		if (!$src || !$this->parentExists($target)) {
-			return false;
+		if (!$src || $source === '' || !$this->parentExists($target) || str_starts_with($target . '/', $source . '/')) {
+			return false; // missing source, root, or a move into its own subtree
 		}
 		$pdo = $this->db();
 		$pdo->exec('BEGIN IMMEDIATE');
 		try {
 			$dst = $this->node($target);
-			if ($src['type'] === 'file' && $src['partial'] && !self::isPart($target)) {
+			if ($dst && $dst['type'] !== $src['type']) {
+				$pdo->exec('ROLLBACK');
+				return false; // file onto directory or directory onto file
+			}
+			if ($src['type'] === 'file' && $src['partial'] && !$this->isPart($target)) {
 				// Candidate A: the publishing rename of a fully written part file IS the commit point.
 				$doc = ($dst && !$dst['partial']) ? $dst['doc'] : bin2hex(random_bytes(8));
 				$head = $this->append($dst ? 'write' : 'create', $doc, $target, $src['digest'], (int)$src['size']);
@@ -397,15 +432,18 @@ class ArchiveStorage extends Common implements IReliableEtagStorage {
 					->execute([$target, 'file', $doc, $src['blob'], $src['digest'], $src['size'], time(), substr($head, 0, 20)]);
 				$this->failpoint('before_commit');
 				$pdo->exec('COMMIT');
-				$this->removeCachedFile($source);
-				$this->removeCachedFile($target);
+				$this->forgetCached($source);
+				$this->forgetCached($target);
 				$this->t('commit', $target, ['via' => 'publish-rename', 'digest' => $src['digest']]);
 				$this->failpoint('after_commit');
 				return true;
 			}
 			if ($dst) {
-				if ($dst['type'] === 'file' && !$dst['partial']) {
-					$this->append('retract', $dst['doc'], $target, null, null);
+				// every committed document under the replaced destination is retracted before its rows go
+				$st = $pdo->prepare("SELECT * FROM nodes WHERE (path=? OR substr(path,1,?)=?) AND type='file' AND partial=0 ORDER BY path");
+				$st->execute([$target, mb_strlen($target) + 1, $target . '/']);
+				foreach ($st->fetchAll(\PDO::FETCH_ASSOC) as $f) {
+					$this->append('retract', $f['doc'], $f['path'], null, null);
 				}
 				$pdo->prepare('DELETE FROM nodes WHERE path=? OR substr(path,1,?)=?')->execute([$target, mb_strlen($target) + 1, $target . '/']);
 			}
@@ -420,8 +458,8 @@ class ArchiveStorage extends Common implements IReliableEtagStorage {
 				$pdo->prepare('UPDATE nodes SET path=?, etag=? WHERE path=?')->execute([$new, $row['etag'], $row['path']]);
 			}
 			$pdo->exec('COMMIT');
-			$this->removeCachedFile($source);
-			$this->removeCachedFile($target);
+			$this->forgetCached($source);
+			$this->forgetCached($target);
 			return true;
 		} catch (\Throwable $e) {
 			$pdo->exec('ROLLBACK');
@@ -438,17 +476,27 @@ class ArchiveStorage extends Common implements IReliableEtagStorage {
 		if ($src['type'] === 'dir') {
 			return parent::copy($source, $target);
 		}
+		$t = self::norm($target);
+		if ($t === self::norm($source)) {
+			return true;
+		}
+		if ($src['partial'] || !$this->parentExists($t)) {
+			return false;
+		}
 		// Content-addressed reuse of the immutable blob, new document identity.
 		$pdo = $this->db();
 		$pdo->exec('BEGIN IMMEDIATE');
-		$t = self::norm($target);
 		$dst = $this->node($t);
+		if ($dst && $dst['type'] === 'dir') {
+			$pdo->exec('ROLLBACK');
+			return false; // never turn a directory row into a file row (its descendants would be orphaned)
+		}
 		$doc = ($dst && !$dst['partial']) ? $dst['doc'] : bin2hex(random_bytes(8));
 		$head = $this->append($dst ? 'write' : 'copy', $doc, $t, $src['digest'], (int)$src['size']);
 		$pdo->prepare('INSERT OR REPLACE INTO nodes (path,type,doc,blob,digest,size,mtime,etag,partial) VALUES (?,?,?,?,?,?,?,?,0)')
 			->execute([$t, 'file', $doc, $src['blob'], $src['digest'], $src['size'], time(), substr($head, 0, 20)]);
 		$pdo->exec('COMMIT');
-		$this->removeCachedFile($t);
+		$this->forgetCached($t);
 		return true;
 	}
 

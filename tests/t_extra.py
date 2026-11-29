@@ -23,13 +23,25 @@ def t_same_second_etag():
     res = []
     for i in range(20):
         p = f"{M}/etag-loop-{run}-{i}.txt"
-        put("alice", p, b"v1"); e1 = prop(propfind("alice", p), "getetag")
-        put("bob", p, b"v2 by bob"); e2 = prop(propfind("alice", p), "getetag")
+        s1 = put("alice", p, b"v1").status_code; pf1 = propfind("alice", p)
+        s2 = put("bob", p, b"v2 by bob").status_code; pf2 = propfind("alice", p)
+        e1, e2 = prop(pf1, "getetag"), prop(pf2, "getetag")
+        same_second = prop(pf1, "getlastmodified") == prop(pf2, "getlastmodified")  # HTTP date: 1 s resolution
         r = put("alice", p, b"stale write", {"If-Match": f'"{e1}"'})
-        res.append((e1 != e2, r.status_code))
-    ok = all(c and s == 412 for c, s in res)
-    record("E2b", "20x: two writes within the same second still change the ETag; stale If-Match always 412", "PASS" if ok else "FAIL",
-           {"etag_changed_and_412": sum(1 for c, s in res if c and s == 412), "of": len(res),
+        res.append({"setup_ok": s1 in (201, 204) and s2 in (201, 204) and bool(e1) and bool(e2),
+                    "same_second": same_second, "changed": e1 != e2, "stale_status": r.status_code})
+    valid = [x for x in res if x["setup_ok"]]
+    same = [x for x in valid if x["same_second"]]
+    good = lambda xs: all(x["changed"] and x["stale_status"] == 412 for x in xs)
+    if len(valid) < len(res) or not good(valid):
+        verdict = "FAIL"
+    elif not same:
+        verdict = "INCONCLUSIVE"  # no round actually hit the same-second case this test is about
+    else:
+        verdict = "PASS"
+    record("E2b", "20x: two writes within the same second still change the ETag; stale If-Match always 412", verdict,
+           {"rounds": len(res), "setup_ok": len(valid), "same_second_rounds": len(same),
+            "etag_changed_and_412": sum(1 for x in valid if x["changed"] and x["stale_status"] == 412),
             "note": "requires the storage to implement OCP\\Files\\Storage\\IReliableEtagStorage; without it ~25% of rounds kept the old ETag"})
 
 
