@@ -1,0 +1,96 @@
+# Optional, manual-only run of the full probe against a real Docker stack.
+# It never runs on push, pull request or a schedule, and is not a required check.
+# Start it from the Actions tab ("Run probe suite" -> "Run workflow") or with
+#   gh workflow run probe.yml --ref <branch>
+name: Run probe suite
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: probe-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      # The checkout contains the recorded results of the evaluated run. Remove them first, so a run
+      # that fails during setup cannot summarize or upload those old files as if they were its own.
+      - name: Remove recorded results from the checkout
+        run: rm -rf tests/results && mkdir -p tests/results
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install host-side test dependencies
+        run: |
+          python -m pip install requests
+          cd tests
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+
+      - name: Show tool versions
+        run: |
+          docker version --format 'docker {{.Server.Version}}'
+          docker compose version
+          python --version
+          node --version
+
+      # run_all.sh tears down the ncprobe stack (down -v), rebuilds it from the pinned image,
+      # runs every suite and rewrites tests/results/ in the runner's checkout.
+      - name: Run the full probe suite
+        run: bash tests/run_all.sh
+
+      - name: Summarize verdicts
+        if: always()
+        run: |
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import collections, glob, json
+          rows = []
+          for f in sorted(glob.glob("tests/results/*.json")):
+              try:
+                  d = json.load(open(f))
+              except Exception:
+                  continue
+              if isinstance(d, list):
+                  rows += [r for r in d if isinstance(r, dict) and "verdict" in r]
+          c = collections.Counter(r["verdict"] for r in rows)
+          print(f"## Probe results: {len(rows)} rows\n")
+          print("| Verdict | Count |\n|---|---|")
+          for v, n in sorted(c.items()):
+              print(f"| {v} | {n} |")
+          other = [r for r in rows if r["verdict"] != "PASS"]
+          if other:
+              print("\n| Id | Verdict | Title |\n|---|---|---|")
+              for r in other:
+                  title = str(r["title"]).replace("|", "\\|")
+                  print(f"| {r['id']} | {r['verdict']} | {title} |")
+          PY
+
+      - name: Collect container logs
+        if: always()
+        run: docker compose -f docker/compose.yml logs --no-color > tests/results/compose.log 2>&1 || true
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: probe-results-${{ github.run_number }}
+          path: tests/results/
+          if-no-files-found: warn
+
+      - name: Tear down the stack
+        if: always()
+        run: docker compose -f docker/compose.yml down -v || true
