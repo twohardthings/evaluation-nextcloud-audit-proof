@@ -15,15 +15,11 @@
   "evidence": {
    "rounds": 20,
    "setup_ok": 20,
-   "same_second_rounds": 6,
+   "same_second_rounds": 2,
    "etag_changed_and_412": 20,
    "same_second_mtimes": [
-    "Sun, 29 Nov 2026 15:33:14 GMT",
-    "Sun, 29 Nov 2026 15:33:19 GMT",
-    "Sun, 29 Nov 2026 15:33:24 GMT",
-    "Sun, 29 Nov 2026 15:33:29 GMT",
-    "Sun, 29 Nov 2026 15:33:36 GMT",
-    "Sun, 29 Nov 2026 15:33:43 GMT"
+    "Sun, 29 Nov 2026 16:06:03 GMT",
+    "Sun, 29 Nov 2026 16:06:12 GMT"
    ],
    "invalid_rounds": [],
    "note": "requires the storage to implement OCP\\Files\\Storage\\IReliableEtagStorage; without it ~25% of rounds kept the old ETag"
@@ -60,7 +56,7 @@
   "verdict": "PASS",
   "evidence": {
    "while_disabled": {
-    "alice_archive_listing_immediately": 207,
+    "alice_archive_listing_immediately": 404,
     "alice_archive_listing_after_5s": 404,
     "alice_file": 404,
     "preview_by_id": 404,

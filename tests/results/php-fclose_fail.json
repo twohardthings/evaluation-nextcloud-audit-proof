@@ -1,7 +1,7 @@
 {
     "fwrite": 36,
     "fclose_returned": true,
-    "putContent": "returned without exception",
+    "putContent": "OCP\\Files\\GenericFileException: file_put_contents failed",
     "content_now": "original",
     "cache_size_now": 8
 }

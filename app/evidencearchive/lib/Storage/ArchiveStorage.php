@@ -356,7 +356,23 @@ class ArchiveStorage extends Common implements IReliableEtagStorage {
 
 	public function file_put_contents(string $path, mixed $data): int|float|false {
 		$this->t('file_put_contents', $path);
-		return parent::file_put_contents($path, $data);
+		// Not via Common::file_put_contents(): that goes through fopen('w') + fclose(), and PHP ignores a
+		// stream's close result, so a failed commit would be reported as success (Node API putContent).
+		// Returning false here makes File::putContent() throw, without any change to Nextcloud.
+		if (!is_string($data) && !is_resource($data)) {
+			return false;
+		}
+		$stream = is_string($data) ? fopen('php://temp', 'w+b') : $data;
+		if (is_string($data)) {
+			fwrite($stream, $data);
+			rewind($stream);
+		}
+		try {
+			return $this->writeStream($path, $stream, is_string($data) ? strlen($data) : null);
+		} catch (\Throwable $e) {
+			$this->t('file_put_contents_failed', $path, ['e' => $e->getMessage()]);
+			return false;
+		}
 	}
 
 	// ------------------------------------------------------------- mutation
