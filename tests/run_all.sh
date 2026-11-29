@@ -14,6 +14,7 @@ python3 t_ops.py
 python3 t_fault.py
 python3 t_extra.py
 python3 t_verify.py
+python3 t_edges.py
 python3 t_perf.py
 for s in nodeapi fclose_fail; do docker compose -f ../docker/compose.yml cp php/$s.php app:/tmp/ >/dev/null; docker compose -f ../docker/compose.yml exec -T -u www-data app php /tmp/$s.php run | tee results/php-$s.json; done
 docker compose -f ../docker/compose.yml exec -T -u www-data app php occ app:disable firstrunwizard nextcloud_announcements >/dev/null

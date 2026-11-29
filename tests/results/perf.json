@@ -4,12 +4,12 @@
   "title": "Median PUT latency in ms (15 uploads each, single client, same container)",
   "verdict": "INFO",
   "evidence": {
-   "home/10000B": 369.4,
-   "Archive/10000B": 373.0,
-   "ArchiveA/10000B": 395.3,
-   "home/5000000B": 367.0,
-   "Archive/5000000B": 373.3,
-   "ArchiveA/5000000B": 399.4
+   "home/10000B": 373.9,
+   "Archive/10000B": 360.4,
+   "ArchiveA/10000B": 399.8,
+   "home/5000000B": 357.2,
+   "Archive/5000000B": 378.3,
+   "ArchiveA/5000000B": 374.3
   }
  }
 ]

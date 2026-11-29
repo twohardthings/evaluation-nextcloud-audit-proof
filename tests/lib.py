@@ -1,5 +1,5 @@
 """Helpers for the Nextcloud feasibility probe tests (run from the host)."""
-import hashlib, json, os, socket, subprocess, time, uuid
+import hashlib, json, os, socket, subprocess, sys, time, uuid
 import requests
 
 NC = os.environ.get("NC_URL", "http://localhost:8080")
@@ -154,10 +154,36 @@ def redis(cmd):
     return r.stdout
 
 
+def _redis_cli(*args):
+    """One redis-cli call; a failed scan/get/ttl raises instead of looking like 'no locks'."""
+    out = redis("redis-cli " + " ".join(f"'{a}'" for a in args))
+    if out.startswith(("ERR", "(error)", "Could not connect")):
+        raise RuntimeError(f"redis-cli {' '.join(args)}: {out.strip()}")
+    return out
+
+
 def stale_locks():
-    out = redis('for k in $(redis-cli --scan --pattern "*lockfiles/*"); do echo "$(redis-cli get $k) $(redis-cli ttl $k)"; done')
-    return [l.split() for l in out.splitlines() if l.strip()]
+    keys = [k for k in _redis_cli("--scan", "--pattern", "*lockfiles/*").splitlines() if k.strip()]
+    return [[_redis_cli("get", k).strip(), _redis_cli("ttl", k).strip()] for k in keys]
 
 
 def clear_locks():
-    redis('redis-cli --scan --pattern "*lockfiles/*" | xargs -r redis-cli del')
+    for k in [k for k in _redis_cli("--scan", "--pattern", "*lockfiles/*").splitlines() if k.strip()]:
+        _redis_cli("del", k)
+    if _redis_cli("--scan", "--pattern", "*lockfiles/*").strip():
+        raise RuntimeError("file locks still present after clear_locks()")
+
+
+def verify_export(archive):
+    """Export the archive state out of the container and run the independent verifier on the copy."""
+    import shutil, tempfile
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).parent.parent / "verifier"))
+    import verify as V
+    td = Path(tempfile.mkdtemp())
+    q(archive, "PRAGMA wal_checkpoint(TRUNCATE)")
+    subprocess.run(COMPOSE + ["cp", f"app:/var/www/archive/{archive}", str(td / archive)], check=True, capture_output=True)
+    try:
+        return V.verify(td / archive, archive)
+    finally:
+        shutil.rmtree(td, ignore_errors=True)

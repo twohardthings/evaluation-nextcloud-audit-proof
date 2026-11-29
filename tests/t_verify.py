@@ -45,14 +45,28 @@ def main():
     r3b = V.verify(d, A)
     new3b = [e for e in r3b["errors"] if e not in base]
     record("F3b", "Current pointer swapped to unlogged content / node deleted without a log record", "PASS" if len(new3b) >= 2 else "FAIL", {"new_errors": new3b[:3]})
+    # F3c pointer size forged (digest and blob untouched): Nextcloud would report a wrong length
+    e = td / "t4"; shutil.copytree(a, e)
+    db = sqlite3.connect(e / "state.db")
+    p3, = db.execute("SELECT path FROM nodes WHERE type='file' AND partial=0 AND size>0 ORDER BY path LIMIT 1").fetchone()
+    db.execute("UPDATE nodes SET size=size+1 WHERE path=?", (p3,)); db.commit(); db.close()
+    new3c = [x for x in V.verify(e, A)["errors"] if x not in base]
+    record("F3c", "Current pointer size forged without touching digest, blob or log", "PASS" if any(p3 in x for x in new3c) else "FAIL", {"new_errors": new3c[:3]})
     # F4 privileged rewrite of history: change an old record and recompute the whole chain
     c = td / "t2"; shutil.copytree(a, c)
     db = sqlite3.connect(c / "state.db")
     rows = db.execute("SELECT seq,action,doc,path,content,size FROM log ORDER BY seq").fetchall()
+    # forge a superseded record (a later write/retract of the same path decides the current state), so the
+    # internally consistent rewrite leaves no trace in the pointer replay either
+    later = {}
+    for seq, action, doc, path, content, size in rows:
+        later.setdefault(path, []).append((seq, action))
+    target = next(seq for seq, action, doc, path, content, size in rows
+                  if size is not None and any(s2 > seq and a2 in ("write", "retract") for s2, a2 in later[path]))
     prev = "0" * 64
     for seq, action, doc, path, content, size in rows:
-        if seq == 3 and size is not None:
-            size = size + 1  # forge a recorded size; pointer table untouched
+        if seq == target:
+            size = size + 1  # forge a recorded size of an old version; pointer table untouched
         rec = {"v": 1, "archive": A, "seq": seq, "action": action, "doc": doc, "path": path, "content": content, "size": size, "prev": prev}
         head = hashlib.sha256(V.canon(rec)).hexdigest()
         db.execute("UPDATE log SET size=?, prev=?, head=? WHERE seq=?", (size, prev, head, seq))
@@ -63,7 +77,7 @@ def main():
     record("F4", "Root/DB-admin rewrites history and recomputes the chain",
            "PASS" if (set(r4a["errors"]) <= set(res["errors"]) and len(r4b["errors"]) > len(r4a["errors"])) else "FAIL",
            {"internal_check_errors": r4a["errors"][:2], "against_external_head": r4b["errors"][:2],
-            "meaning": "internal chain alone cannot detect a full rewrite; the externally retained head does"})
+            "forged_seq": target, "meaning": "internal chain alone cannot detect a full rewrite; the externally retained head does"})
     # F1b: does PHP json_encode match Python on U+2028? (direct vector)
     php = sh("php -r 'echo json_encode([\"p\"=>\"a\\u{2028}b/c\\u{00dc}\"], JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE);'", user="www-data")
     py = json.dumps({"p": "a b/cÜ"}, separators=(",", ":"), ensure_ascii=False)
