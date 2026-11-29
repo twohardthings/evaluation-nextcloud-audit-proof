@@ -9,11 +9,7 @@ A = "main"
 
 
 def export(dst):
-    q(A, "PRAGMA wal_checkpoint(TRUNCATE)")
-    subprocess.run(COMPOSE + ["cp", f"app:/var/www/archive/{A}", str(dst)], check=True, capture_output=True)
-    for f in ("state.db-wal", "state.db-shm"):
-        (dst / f).unlink(missing_ok=True)
-    return dst
+    return export_archive(A, dst)
 
 
 def main():
@@ -44,7 +40,10 @@ def main():
     db.execute("DELETE FROM nodes WHERE path=?", (p2,)); db.commit(); db.close()
     r3b = V.verify(d, A)
     new3b = [e for e in r3b["errors"] if e not in base]
-    record("F3b", "Current pointer swapped to unlogged content / node deleted without a log record", "PASS" if len(new3b) >= 2 else "FAIL", {"new_errors": new3b[:3]})
+    swapped = any(p1 in e and "does not match log replay" in e for e in new3b)
+    dropped = any(p2 in e and "does not match log replay" in e for e in new3b)
+    record("F3b", "Current pointer swapped to unlogged content / node deleted without a log record", "PASS" if swapped and dropped else "FAIL",
+           {"swapped_detected": swapped, "deleted_detected": dropped, "new_errors": new3b[:4]})
     # F3c pointer size forged (digest and blob untouched): Nextcloud would report a wrong length
     e = td / "t4"; shutil.copytree(a, e)
     db = sqlite3.connect(e / "state.db")

@@ -26,10 +26,14 @@ def t_same_second_etag():
         s1 = put("alice", p, b"v1").status_code; pf1 = propfind("alice", p)
         s2 = put("bob", p, b"v2 by bob").status_code; pf2 = propfind("alice", p)
         e1, e2 = prop(pf1, "getetag"), prop(pf2, "getetag")
-        same_second = prop(pf1, "getlastmodified") == prop(pf2, "getlastmodified")  # HTTP date: 1 s resolution
+        m1, m2 = prop(pf1, "getlastmodified"), prop(pf2, "getlastmodified")
+        setup_ok = s1 in (201, 204) and s2 in (201, 204) and bool(e1) and bool(e2) and bool(m1) and bool(m2)
+        if not setup_ok:  # never send the stale write on top of a broken setup
+            res.append({"setup_ok": False, "status": [s1, s2], "etags": [e1, e2], "mtimes": [m1, m2]})
+            continue
         r = put("alice", p, b"stale write", {"If-Match": f'"{e1}"'})
-        res.append({"setup_ok": s1 in (201, 204) and s2 in (201, 204) and bool(e1) and bool(e2),
-                    "same_second": same_second, "changed": e1 != e2, "stale_status": r.status_code})
+        res.append({"setup_ok": True, "same_second": m1 == m2, "mtimes": [m1, m2],  # HTTP date: 1 s resolution
+                    "changed": e1 != e2, "stale_status": r.status_code})
     valid = [x for x in res if x["setup_ok"]]
     same = [x for x in valid if x["same_second"]]
     good = lambda xs: all(x["changed"] and x["stale_status"] == 412 for x in xs)
@@ -42,6 +46,7 @@ def t_same_second_etag():
     record("E2b", "20x: two writes within the same second still change the ETag; stale If-Match always 412", verdict,
            {"rounds": len(res), "setup_ok": len(valid), "same_second_rounds": len(same),
             "etag_changed_and_412": sum(1 for x in valid if x["changed"] and x["stale_status"] == 412),
+            "same_second_mtimes": [x["mtimes"][0] for x in same], "invalid_rounds": [x for x in res if not x["setup_ok"]],
             "note": "requires the storage to implement OCP\\Files\\Storage\\IReliableEtagStorage; without it ~25% of rounds kept the old ETag"})
 
 

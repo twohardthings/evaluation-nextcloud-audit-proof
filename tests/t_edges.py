@@ -11,15 +11,22 @@ cases = [
     ("G2", "rename(x, x) is a no-op (no retraction, file still readable)",
      out["self_rename_ret"] and out["self_rename_no_record"] and out["self_rename_still_readable"]),
     ("G3", "Directory replaced by rename: its committed documents are retracted",
-     out["dir_over_dir_ret"] and ["retract", "dst/old.txt"] in dd and ["rename", "dst/a.txt"] in dd),
-    ("G4", "File onto directory and directory into its own subtree are refused",
-     out["rename_file_onto_dir"] is False and out["rename_into_own_subtree"] is False),
+     out["dir_over_dir_ret"] and ["retract", "dst/old.txt"] in dd and ["rename", "dst/a.txt"] in dd
+     and dd.index(["retract", "dst/old.txt"]) < dd.index(["rename", "dst/a.txt"])),
+    ("G4", "File onto directory, directory into its own subtree and directory onto its ancestor are refused",
+     out["rename_file_onto_dir"] is False and out["rename_into_own_subtree"] is False
+     and out["rename_onto_ancestor"] is False and out["rename_onto_ancestor_no_record"]),
+    ("G4b", "touch() of a path whose parent does not exist creates nothing",
+     out["touch_missing_parent"] is False and out["touch_missing_parent_no_record"]),
     ("G5", "copy() onto a directory is refused and leaves the directory intact",
      out["copy_onto_dir_ret"] is False and out["copy_onto_dir_no_record"] and out["dir_still_dir"]),
+    ("G5b", "Directory self-copy and overlapping directory copies are no-ops or refused, with no records",
+     out["dir_self_copy"] is True and out["dir_copy_into_self"] is False and out["dir_copy_onto_ancestor"] is False and out["dir_copies_no_record"]),
     ("G6", "Directory ETags are stable and change only when the subtree changes",
      out["dir_etag_stable"] and out["dir_etag_changes_on_child_write"] and out["root_etag_changes_on_any_write"] and out["sibling_etag_unchanged"]),
     ("G8", "getLocalFile() temp copies of descendants are dropped on directory rename and rmdir",
-     out["localfile_after_dir_rename_and_rmdir"] == ["first", "second", "third"]),
+     out["localfile_gone_after_dir_rename"] and out["localfile_gone_after_rmdir"]
+     and out["localfile_after_dir_rename_and_rmdir"] == ["first", "second", "third"]),
 ]
 for cid, title, ok in cases:
     record(cid, title, "PASS" if ok else "FAIL", out)

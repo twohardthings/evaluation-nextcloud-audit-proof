@@ -90,6 +90,24 @@ def t_io_failures():
     record("D6b", "WebDAV COPY (Overwrite: T) from home that fails at commit must keep the existing archive file",
            ("PASS" if ok else "FAIL") if src_ok else "INCONCLUSIVE",
            {"source_setup": [src_put, src_ok], "http": r.status_code, "log": [(l["action"], l["path"]) for l in log], "state": st})
+    # chunked upload whose final assembly (MOVE, no announced size) fails at commit
+    from t_ops import chunked
+    p = f"iofail-chunk-{run}.txt"
+    put("alice", f"{M}/{p}", b"orig")
+    seq = maxid(A, "log", "seq")
+    data = b"C" * 30000
+    up, r0, st_chunks, _ = chunked("alice", f"{M}/{p}", data, 10000, finish=False)
+    staged = r0 == 201 and all(200 <= c < 300 for c in st_chunks)
+    sh(f"chmod 500 /var/www/archive/{A}/blobs", user="www-data")
+    try:
+        mv = dav("alice", "MOVE", f"{up}/.file", root="uploads",
+                 headers={"Destination": f"{NC}/remote.php/dav/files/alice/{M}/{p}", "OC-Total-Length": str(len(data))})
+    finally:
+        sh(f"chmod 770 /var/www/archive/{A}/blobs", user="www-data")
+    log = logsince(A, seq); st = state(p)
+    ok = mv.status_code >= 400 and not log and st["get_digest"] == sha(b"orig")[:12]
+    record("D6c", "Chunked upload whose assembly fails at commit must not report success", ("PASS" if ok else "FAIL") if staged else "INCONCLUSIVE",
+           {"chunk_setup": [r0, st_chunks], "move_http": mv.status_code, "log": log, "state": st})
     # evidence DB read-only -> commit must fail (own file, independent of D6b)
     p = f"iofail-db-{run}.txt"
     put("alice", f"{M}/{p}", b"orig")
