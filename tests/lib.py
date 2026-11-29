@@ -156,7 +156,7 @@ def redis(cmd):
 
 def _redis_cli(*args):
     """One redis-cli call; a failed scan/get/ttl raises instead of looking like 'no locks'."""
-    out = redis("redis-cli " + " ".join(f"'{a}'" for a in args))
+    out = redis("redis-cli -e " + " ".join(f"'{a}'" for a in args))  # -e: error replies exit non-zero
     if out.startswith(("ERR", "(error)", "Could not connect")):
         raise RuntimeError(f"redis-cli {' '.join(args)}: {out.strip()}")
     return out
@@ -174,6 +174,20 @@ def clear_locks():
         raise RuntimeError("file locks still present after clear_locks()")
 
 
+def export_archive(archive, dst):
+    """Consistent export: one SQLite snapshot (VACUUM INTO) first, blobs copied after it.
+    Blobs are published before the DB commit that references them, so every blob the snapshot
+    references is already present when the blob directory is copied."""
+    snap = f"/tmp/export-{archive}-{uuid.uuid4().hex[:8]}.db"
+    q(archive, f"VACUUM INTO '{snap}'")
+    subprocess.run(COMPOSE + ["cp", f"app:/var/www/archive/{archive}", str(dst)], check=True, capture_output=True)
+    for f in ("state.db", "state.db-wal", "state.db-shm"):
+        (dst / f).unlink(missing_ok=True)
+    subprocess.run(COMPOSE + ["cp", f"app:{snap}", str(dst / "state.db")], check=True, capture_output=True)
+    sh(f"rm -f {snap}")
+    return dst
+
+
 def verify_export(archive):
     """Export the archive state out of the container and run the independent verifier on the copy."""
     import shutil, tempfile
@@ -181,9 +195,7 @@ def verify_export(archive):
     sys.path.insert(0, str(Path(__file__).parent.parent / "verifier"))
     import verify as V
     td = Path(tempfile.mkdtemp())
-    q(archive, "PRAGMA wal_checkpoint(TRUNCATE)")
-    subprocess.run(COMPOSE + ["cp", f"app:/var/www/archive/{archive}", str(td / archive)], check=True, capture_output=True)
     try:
-        return V.verify(td / archive, archive)
+        return V.verify(export_archive(archive, td / archive), archive)
     finally:
         shutil.rmtree(td, ignore_errors=True)

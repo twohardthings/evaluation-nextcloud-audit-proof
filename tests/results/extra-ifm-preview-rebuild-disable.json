@@ -15,8 +15,17 @@
   "evidence": {
    "rounds": 20,
    "setup_ok": 20,
-   "same_second_rounds": 7,
+   "same_second_rounds": 6,
    "etag_changed_and_412": 20,
+   "same_second_mtimes": [
+    "Sun, 29 Nov 2026 14:56:33 GMT",
+    "Sun, 29 Nov 2026 14:56:38 GMT",
+    "Sun, 29 Nov 2026 14:56:40 GMT",
+    "Sun, 29 Nov 2026 14:56:45 GMT",
+    "Sun, 29 Nov 2026 14:56:50 GMT",
+    "Sun, 29 Nov 2026 14:56:57 GMT"
+   ],
+   "invalid_rounds": [],
    "note": "requires the storage to implement OCP\\Files\\Storage\\IReliableEtagStorage; without it ~25% of rounds kept the old ETag"
   }
  },
@@ -39,8 +48,8 @@
   "title": "Delete the Nextcloud file cache for the archive and rebuild with files:scan",
   "verdict": "PASS-WITH-CAVEAT",
   "evidence": {
-   "fileid_before": "594",
-   "fileid_after": "653",
+   "fileid_before": "603",
+   "fileid_after": "663",
    "content_ok": true,
    "note": "file ids are cache-assigned; rebuilding changes them (breaks shares/comments/tags/links)"
   }
@@ -51,16 +60,16 @@
   "verdict": "PASS",
   "evidence": {
    "while_disabled": {
-    "alice_archive_listing_immediately": 207,
+    "alice_archive_listing_immediately": 404,
     "alice_archive_listing_after_5s": 404,
     "alice_file": 404,
     "preview_by_id": 404,
     "home_listing_has_Archive": false,
-    "cache_rows_left": "69"
+    "cache_rows_left": "70"
    },
    "fileid": [
-    "662",
-    "662"
+    "672",
+    "672"
    ],
    "storage_numeric_id": [
     "4",

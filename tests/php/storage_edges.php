@@ -30,11 +30,24 @@ $out['dir_over_dir_log'] = array_slice($log(), $before);
 $s->mkdir('box'); $s->file_put_contents('box/in.txt', 'in');
 $out['rename_file_onto_dir'] = $s->rename('d/x.txt', 'box');
 $out['rename_into_own_subtree'] = $s->rename('box', 'box/sub');
+$s->mkdir('box/inner'); $s->file_put_contents('box/inner/doc.txt', 'doc');
+$before = $n();
+$out['rename_onto_ancestor'] = $s->rename('box/inner', 'box');
+$out['rename_onto_ancestor_no_record'] = $n() === $before && $s->file_get_contents('box/inner/doc.txt') === 'doc';
+$before = $n();
+$out['touch_missing_parent'] = $s->touch('nope/file.txt');
+$out['touch_missing_parent_no_record'] = $n() === $before && !$s->file_exists('nope/file.txt');
 // 5. copy onto a directory is refused, the directory and its child survive
 $before = $n();
 $out['copy_onto_dir_ret'] = $s->copy('d/x.txt', 'box');
 $out['copy_onto_dir_no_record'] = $n() === $before;
 $out['dir_still_dir'] = $s->filetype('box') === 'dir' && $s->file_get_contents('box/in.txt') === 'in';
+// 5b. directory self-copy and overlapping directory copies leave everything in place
+$before = $n();
+$out['dir_self_copy'] = $s->copy('box', 'box');
+$out['dir_copy_into_self'] = $s->copy('box', 'box/inner/again');
+$out['dir_copy_onto_ancestor'] = $s->copy('box/inner', 'box');
+$out['dir_copies_no_record'] = $n() === $before && $s->file_get_contents('box/in.txt') === 'in' && $s->file_get_contents('box/inner/doc.txt') === 'doc';
 // 6. stable directory ETags
 $e1 = $s->getETag('box'); $e2 = $s->getETag('box');
 $s->file_put_contents('box/in.txt', 'changed');
@@ -48,9 +61,11 @@ $out['sibling_etag_unchanged'] = $e3 === $s->getETag('box');
 $s->mkdir('tc'); $s->file_put_contents('tc/a.txt', 'first');
 $l1 = file_get_contents($s->getLocalFile('tc/a.txt'));
 $s->rename('tc', 'tc-moved');
+$out['localfile_gone_after_dir_rename'] = $s->getLocalFile('tc/a.txt') === false; // before anything is recreated
 $s->mkdir('tc'); $s->file_put_contents('tc/a.txt', 'second');
 $l2 = file_get_contents($s->getLocalFile('tc/a.txt'));
 $s->rmdir('tc');
+$out['localfile_gone_after_rmdir'] = $s->getLocalFile('tc/a.txt') === false;
 $s->mkdir('tc'); $s->file_put_contents('tc/a.txt', 'third');
 $l3 = file_get_contents($s->getLocalFile('tc/a.txt'));
 $out['localfile_after_dir_rename_and_rmdir'] = [$l1, $l2, $l3];

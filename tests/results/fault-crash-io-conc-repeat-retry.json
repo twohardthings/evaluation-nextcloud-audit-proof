@@ -22,7 +22,7 @@
     "archive_size": 500,
     "nc_cache_size": 500,
     "dav_size": "500",
-    "dav_etag": "141bda8107079aaf20a2",
+    "dav_etag": "6e0b23756e8629e4a569",
     "get_status": 200,
     "get_digest": "44253443e7a5",
     "get_len": 500,
@@ -42,7 +42,7 @@
     "archive_size": 500,
     "nc_cache_size": 500,
     "dav_size": "500",
-    "dav_etag": "141bda8107079aaf20a2",
+    "dav_etag": "6e0b23756e8629e4a569",
     "get_status": 200,
     "get_digest": "44253443e7a5",
     "get_len": 500,
@@ -66,7 +66,7 @@
     ],
     [
      "\"exclusive\"",
-     "3598"
+     "3597"
     ]
    ],
    "after_crash": {
@@ -74,7 +74,7 @@
     "archive_size": 500,
     "nc_cache_size": 500,
     "dav_size": "500",
-    "dav_etag": "68a10464fd6a2f32fac5",
+    "dav_etag": "1050ab99403b74a779ff",
     "get_status": 200,
     "get_digest": "44253443e7a5",
     "get_len": 500,
@@ -94,7 +94,7 @@
     "archive_size": 500,
     "nc_cache_size": 500,
     "dav_size": "500",
-    "dav_etag": "68a10464fd6a2f32fac5",
+    "dav_etag": "1050ab99403b74a779ff",
     "get_status": 200,
     "get_digest": "44253443e7a5",
     "get_len": 500,
@@ -118,7 +118,7 @@
     ],
     [
      "\"exclusive\"",
-     "3598"
+     "3597"
     ]
    ],
    "after_crash": {
@@ -126,7 +126,7 @@
     "archive_size": 500,
     "nc_cache_size": 500,
     "dav_size": "500",
-    "dav_etag": "8eafdc11a4f00392c91e",
+    "dav_etag": "b804f964c938db38a8e9",
     "get_status": 200,
     "get_digest": "44253443e7a5",
     "get_len": 500,
@@ -146,7 +146,7 @@
     "archive_size": 500,
     "nc_cache_size": 500,
     "dav_size": "500",
-    "dav_etag": "8eafdc11a4f00392c91e",
+    "dav_etag": "b804f964c938db38a8e9",
     "get_status": 200,
     "get_digest": "44253443e7a5",
     "get_len": 500,
@@ -178,7 +178,7 @@
     "archive_size": 600,
     "nc_cache_size": 500,
     "dav_size": "500",
-    "dav_etag": "de5f10cf3147911b2820",
+    "dav_etag": "f479535a5b22b7d33370",
     "get_status": 200,
     "get_digest": "4093753857e8",
     "get_len": 600,
@@ -198,7 +198,7 @@
     "archive_size": 600,
     "nc_cache_size": 600,
     "dav_size": "600",
-    "dav_etag": "2c4babbfbb9f6dfa7f92",
+    "dav_etag": "0269a24df3d231ce2c24",
     "get_status": 200,
     "get_digest": "4093753857e8",
     "get_len": 600,
@@ -212,14 +212,14 @@
   "title": "Blob store write failure (stand-in for disk full) gives no false success",
   "verdict": "PASS",
   "evidence": {
-   "http": 400,
+   "http": 500,
    "log": [],
    "state": {
     "archive_digest": "14e0ffdc8215",
     "archive_size": 4,
     "nc_cache_size": 4,
     "dav_size": "4",
-    "dav_etag": "d8b5e2a18fecd00b63b8",
+    "dav_etag": "d410674062ebe10bb1ea",
     "get_status": 200,
     "get_digest": "14e0ffdc8215",
     "get_len": 4,
@@ -240,7 +240,7 @@
    "log": [
     [
      "retract",
-     "iofail-99a94c.txt"
+     "iofail-c0d7da.txt"
     ]
    ],
    "state": {
@@ -257,6 +257,34 @@
   }
  },
  {
+  "id": "D6c",
+  "title": "Chunked upload whose assembly fails at commit must not report success",
+  "verdict": "PASS",
+  "evidence": {
+   "chunk_setup": [
+    201,
+    [
+     201,
+     201,
+     201
+    ]
+   ],
+   "move_http": 500,
+   "log": [],
+   "state": {
+    "archive_digest": "14e0ffdc8215",
+    "archive_size": 4,
+    "nc_cache_size": 4,
+    "dav_size": "4",
+    "dav_etag": "8a739b5b17aa9d5e6516",
+    "get_status": 200,
+    "get_digest": "14e0ffdc8215",
+    "get_len": 4,
+    "get_content_length_hdr": "4"
+   }
+  }
+ },
+ {
   "id": "D7",
   "title": "Evidence DB write failure gives no false success",
   "verdict": "PASS",
@@ -268,7 +296,7 @@
     "archive_size": 4,
     "nc_cache_size": 4,
     "dav_size": "4",
-    "dav_etag": "7e3e15e66b0b736b16c8",
+    "dav_etag": "a49473c81950f4073559",
     "get_status": 200,
     "get_digest": "14e0ffdc8215",
     "get_len": 4,
@@ -289,7 +317,7 @@
     "204",
     "204",
     "204",
-    "423",
+    "204",
     "423",
     "423",
     "423",
@@ -303,21 +331,21 @@
     "423",
     "423"
    ],
-   "log_records": 7,
-   "success_responses": 7,
+   "log_records": 8,
+   "success_responses": 8,
    "final": {
-    "archive_digest": "69a5553785ef",
-    "archive_size": 370,
-    "nc_cache_size": 370,
-    "dav_size": "370",
-    "dav_etag": "a254cfb732a647fea6c5",
+    "archive_digest": "fc089494e5ae",
+    "archive_size": 390,
+    "nc_cache_size": 390,
+    "dav_size": "390",
+    "dav_etag": "5dcea4d5a6d4ca60b1ff",
     "get_status": 200,
-    "get_digest": "69a5553785ef",
-    "get_len": 370,
+    "get_digest": "fc089494e5ae",
+    "get_len": 390,
     "get_content_length_hdr": "35"
    },
    "verifier": {
-    "records": 44,
+    "records": 46,
     "errors": []
    }
   }

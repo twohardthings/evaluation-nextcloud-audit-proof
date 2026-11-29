@@ -160,8 +160,10 @@ class ArchiveStorage extends Common implements IReliableEtagStorage {
 		}
 		$digest = hash_file('sha256', $staging);
 		$blob = bin2hex(random_bytes(16));
-		if (!rename($staging, $this->root . '/blobs/' . $blob)) {
-			throw new GenericFileException('blob publication failed');
+		if (!@rename($staging, $this->root . '/blobs/' . $blob)) {
+			@unlink($staging);
+			$this->t('commit_failed', $path, ['step' => 'blob']);
+			throw new CommitFailedException('blob publication failed');
 		}
 		@chmod($this->root . '/blobs/' . $blob, 0440);
 		$this->failpoint('blob');
@@ -170,7 +172,7 @@ class ArchiveStorage extends Common implements IReliableEtagStorage {
 		try {
 			$old = $this->node($path);
 			if ($old && $old['type'] === 'dir') {
-				throw new GenericFileException("$path is a directory");
+				throw new CommitFailedException("$path is a directory");
 			}
 			$doc = ($old && !$old['partial']) ? $old['doc'] : bin2hex(random_bytes(8));
 			$etag = null;
@@ -217,7 +219,8 @@ class ArchiveStorage extends Common implements IReliableEtagStorage {
 			return $n['etag'];
 		}
 		// Stable directory ETag (IReliableEtagStorage): a digest over the subtree's paths and etags. It changes
-		// exactly when a descendant is created, written, renamed or removed. O(subtree) per call: fine for a probe.
+		// exactly when a descendant is created, written, renamed or removed. The substr() predicate is not indexable,
+		// so each call scans the nodes table: fine for a probe, a stored per-directory ETag is needed at scale.
 		$p = self::norm($path);
 		$st = $this->db()->prepare("SELECT path, etag FROM nodes WHERE path=? OR (? = '' AND path<>'') OR substr(path,1,?)=? ORDER BY path");
 		$st->execute([$p, $p, mb_strlen($p) + 1, $p . '/']);
@@ -313,7 +316,7 @@ class ArchiveStorage extends Common implements IReliableEtagStorage {
 	public function writeStream(string $path, $stream, ?int $size = null): int {
 		$this->t('writeStream', $path, ['size' => $size]);
 		if (!$this->parentExists($path)) {
-			throw new GenericFileException('parent missing');
+			throw new CommitFailedException('parent missing');
 		}
 		$this->db();
 		$staging = $this->root . '/staging/' . bin2hex(random_bytes(16));
@@ -327,7 +330,7 @@ class ArchiveStorage extends Common implements IReliableEtagStorage {
 		}
 		if ($count === false) {
 			@unlink($staging);
-			throw new GenericFileException('copy failed');
+			throw new CommitFailedException('copy failed');
 		}
 		return $this->commit($path, $staging, $size, $this->isPart($path));
 	}
@@ -395,6 +398,9 @@ class ArchiveStorage extends Common implements IReliableEtagStorage {
 		$this->t('touch', $path, ['mtime' => $mtime]);
 		$n = $this->node($path);
 		if (!$n) {
+			if (!$this->parentExists($path)) {
+				return false; // never create a file node without a parent directory
+			}
 			$staging = $this->root . '/staging/' . bin2hex(random_bytes(16));
 			$this->db();
 			touch($staging);
@@ -412,8 +418,9 @@ class ArchiveStorage extends Common implements IReliableEtagStorage {
 			return $this->file_exists($source); // no-op: must not retract the document it would "replace"
 		}
 		$src = $this->node($source);
-		if (!$src || $source === '' || !$this->parentExists($target) || str_starts_with($target . '/', $source . '/')) {
-			return false; // missing source, root, or a move into its own subtree
+		if (!$src || $source === '' || $target === '' || !$this->parentExists($target)
+			|| str_starts_with($target . '/', $source . '/') || str_starts_with($source . '/', $target . '/')) {
+			return false; // missing source, root, or source and target overlap (descendant or ancestor)
 		}
 		$pdo = $this->db();
 		$pdo->exec('BEGIN IMMEDIATE');
@@ -473,12 +480,16 @@ class ArchiveStorage extends Common implements IReliableEtagStorage {
 		if (!$src) {
 			return false;
 		}
-		if ($src['type'] === 'dir') {
-			return parent::copy($source, $target);
-		}
 		$t = self::norm($target);
-		if ($t === self::norm($source)) {
-			return true;
+		$sn = self::norm($source);
+		if ($t === $sn) {
+			return true; // self-copy: Common::copy() would delete the target (= the source) first
+		}
+		if ($src['type'] === 'dir') {
+			if ($t === '' || $sn === '' || str_starts_with($t . '/', $sn . '/') || str_starts_with($sn . '/', $t . '/')) {
+				return false; // overlapping directory copy would recurse into or delete its own source
+			}
+			return parent::copy($source, $target);
 		}
 		if ($src['partial'] || !$this->parentExists($t)) {
 			return false;
