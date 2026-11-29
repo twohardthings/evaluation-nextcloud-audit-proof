@@ -9,6 +9,8 @@ Checks:
   * every committed content digest is present in blobs/ (content check by re-hashing every blob)
   * the current pointer (nodes) equals a replay of the log (doc, digest, size) and references existing blobs
     whose hash and byte length match
+  * blobs are hashed in streamed chunks; a blob that vanishes after enumeration is skipped (rolled-back
+    commits delete their unreferenced blob) and is reported only if the snapshot references it
   * all tables are read inside one read transaction (a single WAL snapshot); blobs are enumerated only after
     that snapshot, which is safe because the producer publishes a blob before the DB commit that references it
   * optionally: an externally retained (seq, head) checkpoint is still part of the chain
@@ -35,9 +37,18 @@ def verify(root: Path, archive: str, expect=None):
     errors = []
     blob_hashes, blob_sizes = {}, {}
     for b in (root / "blobs").iterdir():
-        data = b.read_bytes()
-        blob_hashes[b.name] = hashlib.sha256(data).hexdigest()
-        blob_sizes[b.name] = len(data)
+        h, n = hashlib.sha256(), 0
+        try:
+            with open(b, "rb") as f:  # streamed: blobs can be larger than the verifier's memory
+                while chunk := f.read(1 << 20):
+                    h.update(chunk)
+                    n += len(chunk)
+        except FileNotFoundError:
+            # an unreferenced blob of a rolled-back commit can vanish after enumeration on a live copy;
+            # if the snapshot needs it, the checks below report it as missing
+            continue
+        blob_hashes[b.name] = h.hexdigest()
+        blob_sizes[b.name] = n
     have = set(blob_hashes.values())
     prev = "0" * 64
     heads = {0: prev}  # genesis: a checkpoint exported from an empty archive is "0:" + zero hash
