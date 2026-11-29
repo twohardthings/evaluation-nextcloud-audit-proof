@@ -14,6 +14,9 @@ Checks:
   * all tables are read inside one read transaction (a single WAL snapshot); blobs are enumerated only after
     that snapshot, which is safe because the producer publishes a blob before the DB commit that references it
   * optionally: an externally retained (seq, head) checkpoint is still part of the chain
+
+--export-head writes the checkpoint only when verification passes (exit code 0); on any error the file is
+left untouched and the exit code is 1.
 """
 import hashlib, json, sqlite3, sys
 from pathlib import Path
@@ -104,7 +107,7 @@ if __name__ == "__main__":
         s, h = sys.argv[sys.argv.index("--expect") + 1].split(":")
         expect = (int(s), h)
     res = verify(root, archive, expect)
-    if "--export-head" in sys.argv:
+    if "--export-head" in sys.argv and not res["errors"]:
         Path(sys.argv[sys.argv.index("--export-head") + 1]).write_text(f"{res['last_seq']}:{res['head']}\n")
     print(json.dumps({**res, "errors": res["errors"][:20], "error_count": len(res["errors"])}, indent=1))
     sys.exit(1 if res["errors"] else 0)
