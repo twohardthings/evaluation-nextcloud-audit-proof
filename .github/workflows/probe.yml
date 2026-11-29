@@ -21,6 +21,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # The checkout contains the recorded results of the evaluated run. Remove them first, so a run
+      # that fails during setup cannot summarize or upload those old files as if they were its own.
+      - name: Remove recorded results from the checkout
+        run: rm -rf tests/results && mkdir -p tests/results
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
