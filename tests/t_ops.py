@@ -84,6 +84,16 @@ def t_rename_copy(mount, archive):
     log = logsince(archive, seq)
     ok = r.status_code == 201 and sorted(l["path"] for l in log) == [f"dir2-{run}/a.txt", f"dir2-{run}/b.txt"]
     record(f"C4[{mount}]", "Directory rename re-paths each document history", "PASS" if ok else "FAIL", {"status": r.status_code, "log": log})
+    # directory names with SQL wildcard characters must not touch sibling directories
+    dav("alice", "MKCOL", f"{mount}/case_1-{run}"); dav("alice", "MKCOL", f"{mount}/caseX1-{run}")
+    put("alice", f"{mount}/case_1-{run}/a.txt", b"a"); put("alice", f"{mount}/caseX1-{run}/b.txt", b"b")
+    seq = maxid(archive, "log", "seq")
+    r = dav("alice", "DELETE", f"{mount}/case_1-{run}")
+    log = logsince(archive, seq)
+    sib = get("bob", f"{mount}/caseX1-{run}/b.txt").status_code
+    ok = r.status_code == 204 and [l["path"] for l in log] == [f"case_1-{run}/a.txt"] and sib == 200
+    record(f"C4b[{mount}]", "Deleting dir 'case_1' leaves sibling 'caseX1' untouched", "PASS" if ok else "FAIL",
+           {"status": r.status_code, "log": [(l["action"], l["path"]) for l in log], "sibling_get": sib})
     # copy within archive
     seq = maxid(archive, "log", "seq")
     r = dav("alice", "COPY", f"{mount}/doc-renamed-{run}.txt", headers={"Destination": dest("alice", f"{mount}/doc-copy-{run}.txt")})

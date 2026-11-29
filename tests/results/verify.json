@@ -10,9 +10,9 @@
     "quote-\"-back\\slash.txt": 400,
     "ls\u2028sep.txt": 201
    },
-   "records": 171,
+   "records": 211,
    "errors": [
-    "seq 171: head mismatch (path='ls\\u2028sep.txt')"
+    "seq 211: head mismatch (path='ls\\u2028sep.txt')"
    ]
   }
  },
@@ -21,10 +21,20 @@
   "title": "Altered blob detected",
   "verdict": "PASS",
   "evidence": {
-   "errors": [
+   "new_errors": [
     "seq 1: content 2cf24dba5fb0 not found in blob store",
-    "seq 171: head mismatch (path='ls\\u2028sep.txt')",
-    "current 'shared-099259.txt': blob content altered"
+    "current 'shared-5c0961.txt': blob content altered"
+   ]
+  }
+ },
+ {
+  "id": "F3b",
+  "title": "Current pointer swapped to unlogged content / node deleted without a log record",
+  "verdict": "PASS",
+  "evidence": {
+   "new_errors": [
+    "current 'Beschluss-\u00dc-\u00df.txt': pointer ('b0ec4cb61eadb9ef', 'ab5b895b584d6b884794bc7ca493a97772646a5876c6b107541cebfccabd36a0') does not match log replay ('b0ec4cb61eadb9ef', '766718c6d41616d749549c96a1dd8f5d7d20d5e80829d6c72e439e29ccc23a34')",
+    "current 'amount-5c0961.txt': pointer None does not match log replay ('76deb8c0185c1579', '231c117226dfb958e3d923d181a59936929faf40e2d95290bdaf4d8b4c961e72')"
    ]
   }
  },
@@ -35,7 +45,7 @@
   "evidence": {
    "internal_check_errors": [],
    "against_external_head": [
-    "external checkpoint seq 171 not in chain (history rewritten or truncated)"
+    "external checkpoint seq 211 not in chain (history rewritten or truncated)"
    ],
    "meaning": "internal chain alone cannot detect a full rewrite; the externally retained head does"
   }

@@ -32,24 +32,36 @@ def main():
     db = sqlite3.connect(b / "state.db"); blob, = db.execute("SELECT blob FROM nodes WHERE type='file' AND size>0 LIMIT 1").fetchone(); db.close()
     os.chmod(b / "blobs" / blob, 0o644); (b / "blobs" / blob).write_bytes(b"tampered")
     r3 = V.verify(b, A)
-    record("F3", "Altered blob detected", "PASS" if r3["errors"] else "FAIL", {"errors": r3["errors"][:3]})
+    base = set(res["errors"])
+    new3 = [e for e in r3["errors"] if e not in base]
+    record("F3", "Altered blob detected", "PASS" if any("altered" in e or "not found" in e for e in new3) else "FAIL", {"new_errors": new3[:3]})
+    # F3b pointer table swapped to an unlogged blob, and a node deleted, without touching the log
+    d = td / "t3"; shutil.copytree(a, d)
+    (d / "blobs" / "unlogged").write_bytes(b"swapped content")
+    db = sqlite3.connect(d / "state.db")
+    p1, p2 = [r[0] for r in db.execute("SELECT path FROM nodes WHERE type='file' AND partial=0 ORDER BY path LIMIT 2")]
+    db.execute("UPDATE nodes SET blob='unlogged', digest=? WHERE path=?", (hashlib.sha256(b"swapped content").hexdigest(), p1))
+    db.execute("DELETE FROM nodes WHERE path=?", (p2,)); db.commit(); db.close()
+    r3b = V.verify(d, A)
+    new3b = [e for e in r3b["errors"] if e not in base]
+    record("F3b", "Current pointer swapped to unlogged content / node deleted without a log record", "PASS" if len(new3b) >= 2 else "FAIL", {"new_errors": new3b[:3]})
     # F4 privileged rewrite of history: change an old record and recompute the whole chain
     c = td / "t2"; shutil.copytree(a, c)
     db = sqlite3.connect(c / "state.db")
     rows = db.execute("SELECT seq,action,doc,path,content,size FROM log ORDER BY seq").fetchall()
     prev = "0" * 64
     for seq, action, doc, path, content, size in rows:
-        if seq == 3:
-            path = "forged-" + path
+        if seq == 3 and size is not None:
+            size = size + 1  # forge a recorded size; pointer table untouched
         rec = {"v": 1, "archive": A, "seq": seq, "action": action, "doc": doc, "path": path, "content": content, "size": size, "prev": prev}
         head = hashlib.sha256(V.canon(rec)).hexdigest()
-        db.execute("UPDATE log SET path=?, prev=?, head=? WHERE seq=?", (path, prev, head, seq))
+        db.execute("UPDATE log SET size=?, prev=?, head=? WHERE seq=?", (size, prev, head, seq))
         prev = head
     db.commit(); db.close()
     r4a = V.verify(c, A)
     r4b = V.verify(c, A, expect=(res["last_seq"], res["head"]))
     record("F4", "Root/DB-admin rewrites history and recomputes the chain",
-           "PASS" if (not r4a["errors"] and r4b["errors"]) else "FAIL",
+           "PASS" if (set(r4a["errors"]) <= set(res["errors"]) and len(r4b["errors"]) > len(r4a["errors"])) else "FAIL",
            {"internal_check_errors": r4a["errors"][:2], "against_external_head": r4b["errors"][:2],
             "meaning": "internal chain alone cannot detect a full rewrite; the externally retained head does"})
     # F1b: does PHP json_encode match Python on U+2028? (direct vector)

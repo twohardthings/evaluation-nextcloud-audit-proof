@@ -7,6 +7,7 @@ use Icewind\Streams\IteratorDirectory;
 use OC\Files\Storage\Common;
 use OCP\Files\FileInfo;
 use OCP\Files\GenericFileException;
+use OCP\Files\Storage\IReliableEtagStorage;
 use OCP\Files\Storage\IStorage;
 use OCP\IRequest;
 use OCP\Server;
@@ -25,7 +26,9 @@ use OCP\Server;
  *
  * Deliberately NOT production code: no ACLs, no Merkle tree, no timestamping.
  */
-class ArchiveStorage extends Common {
+class ArchiveStorage extends Common implements IReliableEtagStorage {
+	// IReliableEtagStorage (public OCP marker): without it, Nextcloud's scanner reuses the cached ETag
+	// whenever storage_mtime (1 s resolution) is unchanged, so two writes in the same second keep one ETag.
 	private string $archive;
 	private bool $partfile;
 	private string $root;
@@ -327,12 +330,13 @@ class ArchiveStorage extends Common {
 		}
 		$pdo = $this->db();
 		$pdo->exec('BEGIN IMMEDIATE');
-		$st = $pdo->prepare("SELECT * FROM nodes WHERE path LIKE ? AND type='file' AND partial=0");
-		$st->execute([$path . '/%']);
+		// literal prefix match (no LIKE: '_' and '%' in names must not act as wildcards)
+		$st = $pdo->prepare("SELECT * FROM nodes WHERE substr(path,1,?)=? AND type='file' AND partial=0");
+		$st->execute([mb_strlen($path) + 1, $path . '/']);
 		foreach ($st->fetchAll(\PDO::FETCH_ASSOC) as $f) {
 			$this->append('retract', $f['doc'], $f['path'], null, null);
 		}
-		$pdo->prepare('DELETE FROM nodes WHERE path=? OR path LIKE ?')->execute([$path, $path . '/%']);
+		$pdo->prepare('DELETE FROM nodes WHERE path=? OR substr(path,1,?)=?')->execute([$path, mb_strlen($path) + 1, $path . '/']);
 		$pdo->exec('COMMIT');
 		return true;
 	}
@@ -399,10 +403,10 @@ class ArchiveStorage extends Common {
 				if ($dst['type'] === 'file' && !$dst['partial']) {
 					$this->append('retract', $dst['doc'], $target, null, null);
 				}
-				$pdo->prepare('DELETE FROM nodes WHERE path=? OR path LIKE ?')->execute([$target, $target . '/%']);
+				$pdo->prepare('DELETE FROM nodes WHERE path=? OR substr(path,1,?)=?')->execute([$target, mb_strlen($target) + 1, $target . '/']);
 			}
-			$st = $pdo->prepare('SELECT * FROM nodes WHERE path=? OR path LIKE ? ORDER BY path');
-			$st->execute([$source, $source . '/%']);
+			$st = $pdo->prepare('SELECT * FROM nodes WHERE path=? OR substr(path,1,?)=? ORDER BY path');
+			$st->execute([$source, mb_strlen($source) + 1, $source . '/']);
 			foreach ($st->fetchAll(\PDO::FETCH_ASSOC) as $row) {
 				$new = $target . substr($row['path'], strlen($source));
 				if ($row['type'] === 'file' && !$row['partial']) {
