@@ -362,13 +362,16 @@ class ArchiveStorage extends Common implements IReliableEtagStorage {
 		if (!is_string($data) && !is_resource($data)) {
 			return false;
 		}
-		$stream = is_string($data) ? fopen('php://temp', 'w+b') : $data;
-		if (is_string($data)) {
-			fwrite($stream, $data);
-			rewind($stream);
+		// always hand writeStream() a private copy: it closes its input, and a caller's resource must stay open
+		$stream = fopen('php://temp', 'w+b');
+		$size = is_string($data) ? fwrite($stream, $data) : stream_copy_to_stream($data, $stream);
+		if ($size === false) {
+			fclose($stream);
+			return false;
 		}
+		rewind($stream);
 		try {
-			return $this->writeStream($path, $stream, is_string($data) ? strlen($data) : null);
+			return $this->writeStream($path, $stream, $size);
 		} catch (\Throwable $e) {
 			$this->t('file_put_contents_failed', $path, ['e' => $e->getMessage()]);
 			return false;
