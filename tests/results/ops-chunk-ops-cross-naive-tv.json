@@ -1,0 +1,848 @@
+[
+ {
+  "id": "B6/B7[Archive] complete",
+  "title": "Chunked upload (complete): expect 1 version(s)",
+  "verdict": "PASS",
+  "evidence": {
+   "mkcol": 201,
+   "chunks": [
+    201,
+    201,
+    201
+   ],
+   "move": 201,
+   "move_err": null,
+   "log": [
+    [
+     7,
+     "create",
+     "chunk-complete-65fbc8.bin",
+     12582912
+    ]
+   ],
+   "bob_get": 200,
+   "trace": [
+    [
+     "writeStream",
+     "chunk-complete-65fbc8.bin"
+    ],
+    [
+     "commit",
+     "chunk-complete-65fbc8.bin"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "B6/B7[Archive] no-final-move",
+  "title": "Chunked upload (no-final-move): expect 0 version(s)",
+  "verdict": "PASS",
+  "evidence": {
+   "mkcol": 201,
+   "chunks": [
+    201,
+    201,
+    201
+   ],
+   "move": null,
+   "move_err": null,
+   "log": [],
+   "bob_get": 404,
+   "trace": []
+  }
+ },
+ {
+  "id": "B6/B7[Archive] repeated-chunk",
+  "title": "Chunked upload (repeated-chunk): expect 1 version(s)",
+  "verdict": "PASS",
+  "evidence": {
+   "mkcol": 201,
+   "chunks": [
+    201,
+    201,
+    201,
+    204
+   ],
+   "move": 201,
+   "move_err": null,
+   "log": [
+    [
+     8,
+     "create",
+     "chunk-repeated-chunk-65fbc8.bin",
+     12582912
+    ]
+   ],
+   "bob_get": 200,
+   "trace": [
+    [
+     "writeStream",
+     "chunk-repeated-chunk-65fbc8.bin"
+    ],
+    [
+     "commit",
+     "chunk-repeated-chunk-65fbc8.bin"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "B6/B7[Archive] reordered",
+  "title": "Chunked upload (reordered): expect 1 version(s)",
+  "verdict": "PASS",
+  "evidence": {
+   "mkcol": 201,
+   "chunks": [
+    201,
+    201,
+    201
+   ],
+   "move": 201,
+   "move_err": null,
+   "log": [
+    [
+     9,
+     "create",
+     "chunk-reordered-65fbc8.bin",
+     12582912
+    ]
+   ],
+   "bob_get": 200,
+   "trace": [
+    [
+     "writeStream",
+     "chunk-reordered-65fbc8.bin"
+    ],
+    [
+     "commit",
+     "chunk-reordered-65fbc8.bin"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "B6/B7[Archive] wrong-total-length",
+  "title": "Chunked upload (wrong-total-length): expect 0 version(s)",
+  "verdict": "PASS",
+  "evidence": {
+   "mkcol": 201,
+   "chunks": [
+    201,
+    201,
+    201
+   ],
+   "move": 400,
+   "move_err": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<d:error xmlns:d=\"DAV:\" xmlns:s=\"http://sabredav.org/ns\">\n  <s:exception>Sabre\\DAV\\Exception\\BadRequest</s:exception>\n  <s:message>Chunks on server do not sum up",
+   "log": [],
+   "bob_get": 404,
+   "trace": []
+  }
+ },
+ {
+  "id": "B6[Archive] overwrite",
+  "title": "Chunked overwrite keeps prior version",
+  "verdict": "PASS",
+  "evidence": [
+   {
+    "action": "create",
+    "content": "fe10fa445c107956b5c3cbf7dcc48bb7f39877a013dab30a7214cd226e148413"
+   },
+   {
+    "action": "write",
+    "content": "eb2fd5b91b71e1325b036e938c495abb7f2bda0c293c31f2c5228224ca179927"
+   }
+  ]
+ },
+ {
+  "id": "C1[Archive]",
+  "title": "Rename keeps document id",
+  "verdict": "PASS",
+  "evidence": {
+   "status": 201,
+   "log": [
+    {
+     "seq": 12,
+     "action": "rename",
+     "doc": "a127449ff0db93d4",
+     "path": "doc-renamed-65fbc8.txt",
+     "content": "3bfc269594ef649228e9a74bab00f042efc91d5acc6fbee31a382e80d42388fe",
+     "size": 2
+    }
+   ]
+  }
+ },
+ {
+  "id": "C4[Archive]",
+  "title": "Directory rename re-paths each document history",
+  "verdict": "PASS",
+  "evidence": {
+   "status": 201,
+   "log": [
+    {
+     "seq": 15,
+     "action": "rename",
+     "doc": "15eea08a16cafe48",
+     "path": "dir2-65fbc8/a.txt",
+     "content": "ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+     "size": 1
+    },
+    {
+     "seq": 16,
+     "action": "rename",
+     "doc": "fb0318c83fb392c6",
+     "path": "dir2-65fbc8/b.txt",
+     "content": "3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d",
+     "size": 1
+    }
+   ]
+  }
+ },
+ {
+  "id": "C2a[Archive]",
+  "title": "Copy inside archive is recorded",
+  "verdict": "PASS",
+  "evidence": {
+   "status": 201,
+   "log": [
+    {
+     "seq": 17,
+     "action": "copy",
+     "doc": "5291350f4ef1ac38",
+     "path": "doc-copy-65fbc8.txt",
+     "content": "3bfc269594ef649228e9a74bab00f042efc91d5acc6fbee31a382e80d42388fe",
+     "size": 2
+    }
+   ]
+  }
+ },
+ {
+  "id": "C2[Archive]",
+  "title": "Move-in / copy-in from home storage pass through the archive commit",
+  "verdict": "PASS",
+  "evidence": {
+   "move": 201,
+   "copy": 201,
+   "log": [
+    {
+     "seq": 18,
+     "action": "create",
+     "doc": "39803b62d0ac16f6",
+     "path": "moved-in-65fbc8.txt",
+     "content": "61a094b97353a89b0a672817155f9a181037ab99db093012d8bb68221c6e5f64",
+     "size": 9
+    },
+    {
+     "seq": 19,
+     "action": "create",
+     "doc": "ed9576d242413cd7",
+     "path": "copied-in-65fbc8.txt",
+     "content": "f0d386ee7ee7293d1306af230e5f0f2fe95f1a1ea52c91fa1a26a0b82c00c9bd",
+     "size": 16
+    }
+   ],
+   "trace": [
+    [
+     "moveFromStorage",
+     "moved-in-65fbc8.txt"
+    ],
+    [
+     "copyFromStorage",
+     "moved-in-65fbc8.txt"
+    ],
+    [
+     "writeStream",
+     "moved-in-65fbc8.txt"
+    ],
+    [
+     "commit",
+     "moved-in-65fbc8.txt"
+    ],
+    [
+     "touch",
+     "moved-in-65fbc8.txt"
+    ],
+    [
+     "copyFromStorage",
+     "copied-in-65fbc8.txt"
+    ],
+    [
+     "writeStream",
+     "copied-in-65fbc8.txt"
+    ],
+    [
+     "commit",
+     "copied-in-65fbc8.txt"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "C3[Archive]",
+  "title": "Move-out = copy-out + recorded retraction (archive unlink is reached)",
+  "verdict": "PASS",
+  "evidence": {
+   "status": 201,
+   "log": [
+    {
+     "seq": 20,
+     "action": "retract",
+     "doc": "39803b62d0ac16f6",
+     "path": "moved-in-65fbc8.txt",
+     "content": null,
+     "size": null
+    }
+   ],
+   "trace": [
+    [
+     "fopen",
+     "moved-in-65fbc8.txt"
+    ],
+    [
+     "unlink",
+     "moved-in-65fbc8.txt"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "C5a[Archive]",
+  "title": "Native versions for archive files",
+  "verdict": "INFO",
+  "evidence": {
+   "versions_status": 207,
+   "alice_versions": [
+    "/remote.php/dav/versions/alice/versions/352/1795960170",
+    "/remote.php/dav/versions/alice/versions/352/1795960171"
+   ],
+   "bob_versions": [
+    "/remote.php/dav/versions/bob/versions/352/1795960171"
+   ],
+   "copies_in_home_files_versions": [
+    [
+     "files_versions/Archive/tv-65fbc8.txt.v1795960170"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "C5b[Archive]",
+  "title": "Restoring a native version goes through archive commit",
+  "verdict": "PASS",
+  "evidence": {
+   "status": 201,
+   "log": [
+    {
+     "seq": 23,
+     "action": "write",
+     "doc": "8ca486d7202e83b9",
+     "path": "tv-65fbc8.txt",
+     "content": "197c7c60ef8a8470a38d1a9212bdfde9cfe6fd4be910825fe6ac7880ac765d16",
+     "size": 11
+    }
+   ]
+  }
+ },
+ {
+  "id": "C5c[Archive]",
+  "title": "Delete in archive: retraction recorded? trashbin copy?",
+  "verdict": "PASS",
+  "evidence": {
+   "status": 204,
+   "log": [
+    {
+     "seq": 24,
+     "action": "retract",
+     "doc": "8ca486d7202e83b9",
+     "path": "tv-65fbc8.txt",
+     "content": null,
+     "size": null
+    }
+   ],
+   "trace": [
+    [
+     "fopen",
+     "tv-65fbc8.txt"
+    ],
+    [
+     "unlink",
+     "tv-65fbc8.txt"
+    ]
+   ],
+   "trash_entries": [
+    "/remote.php/dav/trashbin/alice/trash/tv-65fbc8.txt.d1795960174"
+   ]
+  }
+ },
+ {
+  "id": "C5d[Archive]",
+  "title": "Trash restore re-enters via commit",
+  "verdict": "PASS",
+  "evidence": {
+   "status": 201,
+   "log": [
+    {
+     "seq": 25,
+     "action": "create",
+     "doc": "7fbcddfbdaf85a46",
+     "path": "tv-65fbc8.txt",
+     "content": "197c7c60ef8a8470a38d1a9212bdfde9cfe6fd4be910825fe6ac7880ac765d16",
+     "size": 11
+    }
+   ]
+  }
+ },
+ {
+  "id": "B6/B7[ArchiveA] complete",
+  "title": "Chunked upload (complete): expect 1 version(s)",
+  "verdict": "PASS",
+  "evidence": {
+   "mkcol": 201,
+   "chunks": [
+    201,
+    201,
+    201
+   ],
+   "move": 201,
+   "move_err": null,
+   "log": [
+    [
+     6,
+     "create",
+     "chunk-complete-65fbc8.bin",
+     12582912
+    ]
+   ],
+   "bob_get": 200,
+   "trace": [
+    [
+     "writeStream",
+     "3ff6764acb6020b8a911e85f0b8a23d9.ocTransferId2098864900.part"
+    ],
+    [
+     "commit",
+     "3ff6764acb6020b8a911e85f0b8a23d9.ocTransferId2098864900.part"
+    ],
+    [
+     "rename",
+     "3ff6764acb6020b8a911e85f0b8a23d9.ocTransferId2098864900.part"
+    ],
+    [
+     "commit",
+     "chunk-complete-65fbc8.bin"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "B6/B7[ArchiveA] no-final-move",
+  "title": "Chunked upload (no-final-move): expect 0 version(s)",
+  "verdict": "PASS",
+  "evidence": {
+   "mkcol": 201,
+   "chunks": [
+    201,
+    201,
+    201
+   ],
+   "move": null,
+   "move_err": null,
+   "log": [],
+   "bob_get": 404,
+   "trace": []
+  }
+ },
+ {
+  "id": "B6/B7[ArchiveA] repeated-chunk",
+  "title": "Chunked upload (repeated-chunk): expect 1 version(s)",
+  "verdict": "PASS",
+  "evidence": {
+   "mkcol": 201,
+   "chunks": [
+    201,
+    201,
+    201,
+    204
+   ],
+   "move": 201,
+   "move_err": null,
+   "log": [
+    [
+     7,
+     "create",
+     "chunk-repeated-chunk-65fbc8.bin",
+     12582912
+    ]
+   ],
+   "bob_get": 200,
+   "trace": [
+    [
+     "writeStream",
+     "ba447aa06956a5f4d7815e2906b136c8.ocTransferId2068630408.part"
+    ],
+    [
+     "commit",
+     "ba447aa06956a5f4d7815e2906b136c8.ocTransferId2068630408.part"
+    ],
+    [
+     "rename",
+     "ba447aa06956a5f4d7815e2906b136c8.ocTransferId2068630408.part"
+    ],
+    [
+     "commit",
+     "chunk-repeated-chunk-65fbc8.bin"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "B6/B7[ArchiveA] reordered",
+  "title": "Chunked upload (reordered): expect 1 version(s)",
+  "verdict": "PASS",
+  "evidence": {
+   "mkcol": 201,
+   "chunks": [
+    201,
+    201,
+    201
+   ],
+   "move": 201,
+   "move_err": null,
+   "log": [
+    [
+     8,
+     "create",
+     "chunk-reordered-65fbc8.bin",
+     12582912
+    ]
+   ],
+   "bob_get": 200,
+   "trace": [
+    [
+     "writeStream",
+     "124be62b5655d459add5c439ba252067.ocTransferId315987680.part"
+    ],
+    [
+     "commit",
+     "124be62b5655d459add5c439ba252067.ocTransferId315987680.part"
+    ],
+    [
+     "rename",
+     "124be62b5655d459add5c439ba252067.ocTransferId315987680.part"
+    ],
+    [
+     "commit",
+     "chunk-reordered-65fbc8.bin"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "B6/B7[ArchiveA] wrong-total-length",
+  "title": "Chunked upload (wrong-total-length): expect 0 version(s)",
+  "verdict": "PASS",
+  "evidence": {
+   "mkcol": 201,
+   "chunks": [
+    201,
+    201,
+    201
+   ],
+   "move": 400,
+   "move_err": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<d:error xmlns:d=\"DAV:\" xmlns:s=\"http://sabredav.org/ns\">\n  <s:exception>Sabre\\DAV\\Exception\\BadRequest</s:exception>\n  <s:message>Chunks on server do not sum up",
+   "log": [],
+   "bob_get": 404,
+   "trace": []
+  }
+ },
+ {
+  "id": "B6[ArchiveA] overwrite",
+  "title": "Chunked overwrite keeps prior version",
+  "verdict": "PASS",
+  "evidence": [
+   {
+    "action": "create",
+    "content": "fd2cdbabf3844df177a329955eb5a2d176b17a3a5fb278d3e061ce5e7d5bdaa0"
+   },
+   {
+    "action": "write",
+    "content": "5f92c5ab740ec1fe9c451a59505de363139125a8877cb1a23a6d4a74f5788c20"
+   }
+  ]
+ },
+ {
+  "id": "C1[ArchiveA]",
+  "title": "Rename keeps document id",
+  "verdict": "PASS",
+  "evidence": {
+   "status": 201,
+   "log": [
+    {
+     "seq": 11,
+     "action": "rename",
+     "doc": "07e8331923557df2",
+     "path": "doc-renamed-65fbc8.txt",
+     "content": "3bfc269594ef649228e9a74bab00f042efc91d5acc6fbee31a382e80d42388fe",
+     "size": 2
+    }
+   ]
+  }
+ },
+ {
+  "id": "C4[ArchiveA]",
+  "title": "Directory rename re-paths each document history",
+  "verdict": "PASS",
+  "evidence": {
+   "status": 201,
+   "log": [
+    {
+     "seq": 14,
+     "action": "rename",
+     "doc": "b50194dfeb57291b",
+     "path": "dir2-65fbc8/a.txt",
+     "content": "ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+     "size": 1
+    },
+    {
+     "seq": 15,
+     "action": "rename",
+     "doc": "9c353b5bbfc2ca31",
+     "path": "dir2-65fbc8/b.txt",
+     "content": "3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d",
+     "size": 1
+    }
+   ]
+  }
+ },
+ {
+  "id": "C2a[ArchiveA]",
+  "title": "Copy inside archive is recorded",
+  "verdict": "PASS",
+  "evidence": {
+   "status": 201,
+   "log": [
+    {
+     "seq": 16,
+     "action": "copy",
+     "doc": "3f345c74c9d22543",
+     "path": "doc-copy-65fbc8.txt",
+     "content": "3bfc269594ef649228e9a74bab00f042efc91d5acc6fbee31a382e80d42388fe",
+     "size": 2
+    }
+   ]
+  }
+ },
+ {
+  "id": "C2[ArchiveA]",
+  "title": "Move-in / copy-in from home storage pass through the archive commit",
+  "verdict": "PASS",
+  "evidence": {
+   "move": 201,
+   "copy": 201,
+   "log": [
+    {
+     "seq": 17,
+     "action": "create",
+     "doc": "fb35f108cd5aeb68",
+     "path": "moved-in-65fbc8.txt",
+     "content": "61a094b97353a89b0a672817155f9a181037ab99db093012d8bb68221c6e5f64",
+     "size": 9
+    },
+    {
+     "seq": 18,
+     "action": "create",
+     "doc": "c5d4c5611200d9db",
+     "path": "copied-in-65fbc8.txt",
+     "content": "f0d386ee7ee7293d1306af230e5f0f2fe95f1a1ea52c91fa1a26a0b82c00c9bd",
+     "size": 16
+    }
+   ],
+   "trace": [
+    [
+     "moveFromStorage",
+     "moved-in-65fbc8.txt"
+    ],
+    [
+     "copyFromStorage",
+     "moved-in-65fbc8.txt"
+    ],
+    [
+     "writeStream",
+     "moved-in-65fbc8.txt"
+    ],
+    [
+     "commit",
+     "moved-in-65fbc8.txt"
+    ],
+    [
+     "touch",
+     "moved-in-65fbc8.txt"
+    ],
+    [
+     "copyFromStorage",
+     "copied-in-65fbc8.txt"
+    ],
+    [
+     "writeStream",
+     "copied-in-65fbc8.txt"
+    ],
+    [
+     "commit",
+     "copied-in-65fbc8.txt"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "C3[ArchiveA]",
+  "title": "Move-out = copy-out + recorded retraction (archive unlink is reached)",
+  "verdict": "PASS",
+  "evidence": {
+   "status": 201,
+   "log": [
+    {
+     "seq": 19,
+     "action": "retract",
+     "doc": "fb35f108cd5aeb68",
+     "path": "moved-in-65fbc8.txt",
+     "content": null,
+     "size": null
+    }
+   ],
+   "trace": [
+    [
+     "fopen",
+     "moved-in-65fbc8.txt"
+    ],
+    [
+     "unlink",
+     "moved-in-65fbc8.txt"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "C5a[ArchiveA]",
+  "title": "Native versions for archive files",
+  "verdict": "INFO",
+  "evidence": {
+   "versions_status": 207,
+   "alice_versions": [
+    "/remote.php/dav/versions/alice/versions/396/1795960202",
+    "/remote.php/dav/versions/alice/versions/396/1795960203"
+   ],
+   "bob_versions": [
+    "/remote.php/dav/versions/bob/versions/396/1795960203"
+   ],
+   "copies_in_home_files_versions": [
+    [
+     "files_versions/ArchiveA/tv-65fbc8.txt.v1795960202"
+    ],
+    [
+     "files_versions/Archive/tv-65fbc8.txt.v1795960170"
+    ],
+    [
+     "files_versions/Archive/tv-65fbc8.txt.v1795960171"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "C5b[ArchiveA]",
+  "title": "Restoring a native version goes through archive commit",
+  "verdict": "PASS",
+  "evidence": {
+   "status": 201,
+   "log": [
+    {
+     "seq": 22,
+     "action": "write",
+     "doc": "0bd8b249af11e93a",
+     "path": "tv-65fbc8.txt",
+     "content": "197c7c60ef8a8470a38d1a9212bdfde9cfe6fd4be910825fe6ac7880ac765d16",
+     "size": 11
+    }
+   ]
+  }
+ },
+ {
+  "id": "C5c[ArchiveA]",
+  "title": "Delete in archive: retraction recorded? trashbin copy?",
+  "verdict": "PASS",
+  "evidence": {
+   "status": 204,
+   "log": [
+    {
+     "seq": 23,
+     "action": "retract",
+     "doc": "0bd8b249af11e93a",
+     "path": "tv-65fbc8.txt",
+     "content": null,
+     "size": null
+    }
+   ],
+   "trace": [
+    [
+     "fopen",
+     "tv-65fbc8.txt"
+    ],
+    [
+     "unlink",
+     "tv-65fbc8.txt"
+    ]
+   ],
+   "trash_entries": [
+    "/remote.php/dav/trashbin/alice/trash/tv-65fbc8.txt.d1795960205"
+   ]
+  }
+ },
+ {
+  "id": "C5d[ArchiveA]",
+  "title": "Trash restore re-enters via commit",
+  "verdict": "PASS",
+  "evidence": {
+   "status": 201,
+   "log": [
+    {
+     "seq": 24,
+     "action": "create",
+     "doc": "ea3bbf058459d6c8",
+     "path": "tv-65fbc8.txt",
+     "content": "197c7c60ef8a8470a38d1a9212bdfde9cfe6fd4be910825fe6ac7880ac765d16",
+     "size": 11
+    }
+   ]
+  }
+ },
+ {
+  "id": "C3-naive",
+  "title": "Observing wrapper over Local: are moves/deletes seen as writes/unlinks?",
+  "verdict": "CONFIRMED-RISK",
+  "evidence": {
+   "move_in": [
+    201,
+    [
+     "__call:setMountOptions",
+     "moveFromStorage"
+    ]
+   ],
+   "move_out": [
+    201,
+    [
+     "__call:setMountOptions",
+     "isDeletable",
+     "isDeletable",
+     "__call:getSourcePath"
+    ]
+   ],
+   "delete_to_trash": [
+    204,
+    [
+     "__call:setMountOptions",
+     "isDeletable",
+     "isDeletable",
+     "__call:getSourcePath"
+    ]
+   ]
+  }
+ }
+]

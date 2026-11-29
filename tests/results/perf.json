@@ -1,0 +1,15 @@
+[
+ {
+  "id": "P1",
+  "title": "Median PUT latency in ms (15 uploads each, single client, same container)",
+  "verdict": "INFO",
+  "evidence": {
+   "home/10000B": 338.0,
+   "Archive/10000B": 349.1,
+   "ArchiveA/10000B": 351.0,
+   "home/5000000B": 355.6,
+   "Archive/5000000B": 372.5,
+   "ArchiveA/5000000B": 370.5
+  }
+ }
+]

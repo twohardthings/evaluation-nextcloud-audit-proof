@@ -1,0 +1,25 @@
+[
+ {
+  "id": "A5/E5",
+  "title": "App disable hides the archive (no fallback mount); re-enable + container restart keep storage id and file ids",
+  "verdict": "PASS",
+  "evidence": {
+   "while_disabled": {
+    "alice_archive_listing_immediately": 207,
+    "alice_archive_listing_after_5s": 404,
+    "alice_file": 404,
+    "preview_by_id": 404,
+    "home_listing_has_Archive": false,
+    "cache_rows_left": "82"
+   },
+   "fileid": [
+    "687",
+    "687"
+   ],
+   "storage_numeric_id": [
+    "4",
+    "4"
+   ]
+  }
+ }
+]

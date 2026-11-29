@@ -1,0 +1,340 @@
+[
+ {
+  "id": "D[staged]",
+  "title": "Worker SIGKILL at 'staged' during overwrite",
+  "verdict": "PASS",
+  "evidence": {
+   "http": "connection error: ConnectionError",
+   "new_log_records": 0,
+   "get_while_locked": 423,
+   "stale_locks_value_ttl": [
+    [
+     "\"exclusive\"",
+     "3598"
+    ],
+    [
+     "1",
+     "3598"
+    ]
+   ],
+   "after_crash": {
+    "archive_digest": "44253443e7a5",
+    "archive_size": 500,
+    "nc_cache_size": 500,
+    "dav_size": "500",
+    "dav_etag": "6ecb6e43ba9c099c2adb",
+    "get_status": 200,
+    "get_digest": "44253443e7a5",
+    "get_len": 500,
+    "get_content_length_hdr": "35"
+   },
+   "orphans_before": {
+    "unreferenced_by_current": 7,
+    "staging_files": 0
+   },
+   "orphans_after": {
+    "unreferenced_by_current": 7,
+    "staging_files": 1
+   },
+   "cache_consistent_after_crash": true,
+   "after_files_scan": {
+    "archive_digest": "44253443e7a5",
+    "archive_size": 500,
+    "nc_cache_size": 500,
+    "dav_size": "500",
+    "dav_etag": "6ecb6e43ba9c099c2adb",
+    "get_status": 200,
+    "get_digest": "44253443e7a5",
+    "get_len": 500,
+    "get_content_length_hdr": "35"
+   },
+   "consistent_after_scan": true
+  }
+ },
+ {
+  "id": "D[blob]",
+  "title": "Worker SIGKILL at 'blob' during overwrite",
+  "verdict": "PASS",
+  "evidence": {
+   "http": "connection error: ConnectionError",
+   "new_log_records": 0,
+   "get_while_locked": 423,
+   "stale_locks_value_ttl": [
+    [
+     "\"exclusive\"",
+     "3598"
+    ],
+    [
+     "1",
+     "3598"
+    ]
+   ],
+   "after_crash": {
+    "archive_digest": "44253443e7a5",
+    "archive_size": 500,
+    "nc_cache_size": 500,
+    "dav_size": "500",
+    "dav_etag": "a6282dd5d6122cc854ef",
+    "get_status": 200,
+    "get_digest": "44253443e7a5",
+    "get_len": 500,
+    "get_content_length_hdr": "35"
+   },
+   "orphans_before": {
+    "unreferenced_by_current": 7,
+    "staging_files": 1
+   },
+   "orphans_after": {
+    "unreferenced_by_current": 8,
+    "staging_files": 1
+   },
+   "cache_consistent_after_crash": true,
+   "after_files_scan": {
+    "archive_digest": "44253443e7a5",
+    "archive_size": 500,
+    "nc_cache_size": 500,
+    "dav_size": "500",
+    "dav_etag": "a6282dd5d6122cc854ef",
+    "get_status": 200,
+    "get_digest": "44253443e7a5",
+    "get_len": 500,
+    "get_content_length_hdr": "35"
+   },
+   "consistent_after_scan": true
+  }
+ },
+ {
+  "id": "D[before_commit]",
+  "title": "Worker SIGKILL at 'before_commit' during overwrite",
+  "verdict": "PASS",
+  "evidence": {
+   "http": "connection error: ConnectionError",
+   "new_log_records": 0,
+   "get_while_locked": 423,
+   "stale_locks_value_ttl": [
+    [
+     "\"exclusive\"",
+     "3598"
+    ],
+    [
+     "1",
+     "3598"
+    ]
+   ],
+   "after_crash": {
+    "archive_digest": "44253443e7a5",
+    "archive_size": 500,
+    "nc_cache_size": 500,
+    "dav_size": "500",
+    "dav_etag": "1b69af1a3b2790966f26",
+    "get_status": 200,
+    "get_digest": "44253443e7a5",
+    "get_len": 500,
+    "get_content_length_hdr": "35"
+   },
+   "orphans_before": {
+    "unreferenced_by_current": 8,
+    "staging_files": 1
+   },
+   "orphans_after": {
+    "unreferenced_by_current": 9,
+    "staging_files": 1
+   },
+   "cache_consistent_after_crash": true,
+   "after_files_scan": {
+    "archive_digest": "44253443e7a5",
+    "archive_size": 500,
+    "nc_cache_size": 500,
+    "dav_size": "500",
+    "dav_etag": "1b69af1a3b2790966f26",
+    "get_status": 200,
+    "get_digest": "44253443e7a5",
+    "get_len": 500,
+    "get_content_length_hdr": "35"
+   },
+   "consistent_after_scan": true
+  }
+ },
+ {
+  "id": "D[after_commit]",
+  "title": "Worker SIGKILL at 'after_commit' during overwrite",
+  "verdict": "PARTIAL",
+  "evidence": {
+   "http": "connection error: ConnectionError",
+   "new_log_records": 1,
+   "get_while_locked": 423,
+   "stale_locks_value_ttl": [
+    [
+     "1",
+     "3598"
+    ],
+    [
+     "\"exclusive\"",
+     "3598"
+    ]
+   ],
+   "after_crash": {
+    "archive_digest": "4093753857e8",
+    "archive_size": 600,
+    "nc_cache_size": 500,
+    "dav_size": "500",
+    "dav_etag": "be1da6b70a6697eb3112",
+    "get_status": 200,
+    "get_digest": "4093753857e8",
+    "get_len": 600,
+    "get_content_length_hdr": "37"
+   },
+   "orphans_before": {
+    "unreferenced_by_current": 9,
+    "staging_files": 1
+   },
+   "orphans_after": {
+    "unreferenced_by_current": 10,
+    "staging_files": 1
+   },
+   "cache_consistent_after_crash": false,
+   "after_files_scan": {
+    "archive_digest": "4093753857e8",
+    "archive_size": 600,
+    "nc_cache_size": 600,
+    "dav_size": "600",
+    "dav_etag": "2733d1c0a539dc121118",
+    "get_status": 200,
+    "get_digest": "4093753857e8",
+    "get_len": 600,
+    "get_content_length_hdr": "37"
+   },
+   "consistent_after_scan": true
+  }
+ },
+ {
+  "id": "D6",
+  "title": "Blob store write failure (stand-in for disk full) gives no false success",
+  "verdict": "PASS",
+  "evidence": {
+   "http": 400,
+   "log": [],
+   "state": {
+    "archive_digest": "14e0ffdc8215",
+    "archive_size": 4,
+    "nc_cache_size": 4,
+    "dav_size": "4",
+    "dav_etag": "b080fee66f20e9b85203",
+    "get_status": 200,
+    "get_digest": "14e0ffdc8215",
+    "get_len": 4,
+    "get_content_length_hdr": "4"
+   }
+  }
+ },
+ {
+  "id": "D7",
+  "title": "Evidence DB write failure gives no false success",
+  "verdict": "PASS",
+  "evidence": {
+   "http": 500,
+   "log": [],
+   "state": {
+    "archive_digest": "14e0ffdc8215",
+    "archive_size": 4,
+    "nc_cache_size": 4,
+    "dav_size": "4",
+    "dav_etag": "b080fee66f20e9b85203",
+    "get_status": 200,
+    "get_digest": "14e0ffdc8215",
+    "get_len": 4,
+    "get_content_length_hdr": "4"
+   }
+  }
+ },
+ {
+  "id": "D8a",
+  "title": "20 concurrent overwrites of one file (Alice+Bob)",
+  "verdict": "PASS",
+  "evidence": {
+   "http_codes": [
+    "204",
+    "204",
+    "204",
+    "204",
+    "204",
+    "204",
+    "204",
+    "204",
+    "204",
+    "423",
+    "423",
+    "423",
+    "423",
+    "423",
+    "423",
+    "423",
+    "423",
+    "423",
+    "423",
+    "423"
+   ],
+   "log_records": 9,
+   "success_responses": 9,
+   "final": {
+    "archive_digest": "51327a68c095",
+    "archive_size": 350,
+    "nc_cache_size": 350,
+    "dav_size": "350",
+    "dav_etag": "39072d799e0bb1c2dd8a",
+    "get_status": 200,
+    "get_digest": "51327a68c095",
+    "get_len": 350,
+    "get_content_length_hdr": "35"
+   }
+  }
+ },
+ {
+  "id": "D8b",
+  "title": "20 concurrent creates of different files",
+  "verdict": "PASS",
+  "evidence": {
+   "codes": [
+    201,
+    201,
+    201,
+    201,
+    201,
+    201,
+    201,
+    201,
+    201,
+    201,
+    201,
+    201,
+    201,
+    201,
+    201,
+    201,
+    201,
+    201,
+    201,
+    201
+   ],
+   "log_records": 20
+  }
+ },
+ {
+  "id": "G-100",
+  "title": "100 sequential overwrites (Alice/Bob alternating), read-after-write each time",
+  "verdict": "PASS",
+  "evidence": {
+   "log_records": 100,
+   "read_mismatches": 0
+  }
+ },
+ {
+  "id": "D9",
+  "title": "HTTP retry of an identical PUT",
+  "verdict": "INFO",
+  "evidence": {
+   "log_records": 2,
+   "note": "no client operation id reaches the storage; a retry is a second write unless dedup is designed"
+  }
+ }
+]

@@ -1,0 +1,14 @@
+{
+    "newFile_size": 6,
+    "putContent_read": "XYZXYZ",
+    "fopen_a": "false",
+    "fopen_r+": "false",
+    "fopen_w+": "false",
+    "fopen_c": "false",
+    "fopen_x": "false",
+    "content_after_modes": "XYZXYZ",
+    "fclose_w": true,
+    "content_after_w": "written via fopen w",
+    "getLocalFile": "/tmp/oc_tmp_QiO4ewbJ2AmjL079g2tUUrvjFt4evG9W.txt",
+    "getLocalFile_under_archive_root": false
+}

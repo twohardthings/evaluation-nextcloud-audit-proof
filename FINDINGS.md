@@ -1,0 +1,114 @@
+# Evidence Archive for Nextcloud: Month 1 claims tested on a real Nextcloud
+
+**Date:** 29 Nov 2026 · **Target:** Nextcloud **34.0.6** (`nextcloud:stable-apache`, PHP 8.5.13), PostgreSQL 17, Redis 7 (distributed cache + transactional file locking), Docker Compose. Everything here can be re-run with `tests/run_all.sh`; the raw output is in `tests/results/`.
+
+## Bottom line
+
+**The architecture in the study works on a real Nextcloud.** A throwaway probe app, about 500 lines of PHP built in one session, got through most of the 38-item acceptance list. It used a custom mount plus a *logical* storage (extending `OC\Files\Storage\Common`), with immutable blobs, an SQLite evidence log and a hash chain. None of the core files were changed. Every supported write path we drove went through one commit function:
+
+- normal PUT
+- overwrite
+- empty file
+- chunked upload v2
+- move-in and copy-in
+- rename
+- directory rename
+- copy
+- delete to trash
+- trash restore
+- version restore
+- Node API
+
+The study's warning about an "observing wrapper around Local" turned out to be **correct and concrete**. Moves and deletes bypass such a wrapper completely.
+
+We also found four problems the study does not name, or names without enough weight:
+
+1. **A crash leaves the file locked for about 1 hour.** A worker killed mid-commit leaves a Redis lock behind with a TTL of 3600 s, and the file returns `423 Locked` until it expires.
+2. **The Nextcloud cache goes stale after a crash.** If the crash comes right after the DB commit, the cache keeps the old size and ETag. `GET` returns the new bytes while `PROPFIND` still reports the old size, and nothing fixes this until `occ files:scan`. The study predicted this; we reproduced it, and repair works.
+3. **Rebuilding the cache changes every file id.** That breaks shares, comments, tags and links. The study says the cache "must be reconstructable"; it is, but not with stable ids.
+4. **PHP and Python disagree on canonical JSON for a real filename.** Nextcloud accepts a filename containing U+2028, and PHP `json_encode` and Python `json.dumps` produce different bytes for it. Our own independent verifier rejected a valid record. The study rates "independent proof errors" as low plausibility (2/5); this happened on the first day.
+
+Two smaller gaps also showed up. Writes that fail inside `fclose()` are reported as success through the Node API. And native versions and trash keep their own per-user copies of archive content in each user's home storage.
+
+**Is the Month 1 plan realistic?** Yes for the technical gate, with corrections. The storage, upload and commit questions (WP "mount", "upload paths", "commit/locks/recovery") were less risky than budgeted. The remaining risk is in operations and integration: locks, cache, file ids, versions/trash, canonicalization and App Store status. The 160 h plan should move hours from the storage skeleton to those areas, and it must pin the Nextcloud version. `stable35` from the study does not exist as a stable Docker image yet; the current stable is 34.0.6.
+
+## What was built (`app/evidencearchive`)
+
+| Mount for group `archive` (Alice, Bob) | Storage | Purpose |
+|---|---|---|
+| `/Archive` | `ArchiveStorage` (extends `Common`), `needsPartFile()=false` | Candidate B: storage controls staging and checks announced size in `writeStream($size)` |
+| `/ArchiveA` | same, `needsPartFile()=true` | Candidate A: part file is staged without evidence, and the publishing `rename(.part → final)` is the commit |
+| `/NaiveWrapped` | observing `Wrapper` around `OC\Files\Storage\Local` | the anti-pattern the study warns about, instrumented |
+
+Clara is not in the group. `verifier/verify.py` is an independent Python verifier that reads only the exported `state.db` and blobs. Test-only fail points `SIGKILL` the Apache worker at `staged`, `blob`, `before_commit` and `after_commit`.
+
+## Results against the study's claims
+
+### "Critical Nextcloud Implementation Risks" (the 11-item summary)
+
+| # | Risk | Verdict | Evidence (test id in `tests/results/run.log`) |
+|---|---|---|---|
+| 1 | Complete capture of supported operations | **Largely refuted for a logical storage, confirmed for a wrapper.** | All write paths reach the single commit (B1–B6, C1–C5d). The observing wrapper never saw an unlink or write for move-out or delete-to-trash. It only saw `isDeletable` and `__call:getSourcePath`, then `Local::moveFromStorage` renamed the physical file directly (C3-naive). |
+| 2 | API / upgrade compatibility | **Confirmed.** | The minimal working app needs `OC\Files\Storage\Common` and `OC\Files\Mount\MountPoint`; there is no OCP-only way to return a mount. The internal `Storage` interface returns `OC\…` types (`getStorageCache()`). App Store acceptance was not tested. |
+| 3 | Hash the complete final content | **Refuted as a blocker.** | A truncated PUT (4000 announced, 1000 sent) was rejected before commit on both candidates (B5). Chunk sets that don't add up are rejected by Nextcloud before assembly (B7). Assembly arrives as **one** `writeStream` of the full file (B6). Repeated and reordered chunks give exactly one correct version. |
+| 4 | Consistency / atomicity storage ↔ DB | **Confirmed, mitigable.** | Crashes at staged, blob and before_commit leave the old version authoritative and consistent. A crash at after_commit leaves the new version authoritative, but the NC cache still has the old size and ETag (D[after_commit]). `occ files:scan` repairs it. Orphan blobs and staging files accumulate as predicted. |
+| 5 | Concurrency | **Refuted as a blocker.** | 20 concurrent overwrites by Alice and Bob gave 9 successes and 11 `423 Locked`. That is exactly 9 log records, a contiguous sequence and no fork (D8a). 20 parallel creates gave 20 records (D8b). 100 sequential alternating writes had 0 read-after-write mismatches (G-100). A stale `If-Match` returns 412 before commit. |
+| 6 | Session-based versioning | **Open.** | Not tested; it needs Text/Office autosave. Every Node API `putContent` is one record, so autosave will produce a record per save. |
+| 7 | Native versions and trash | **Partly confirmed (new detail).** | Version restore and trash restore both re-enter through the commit (C5b, C5d). But versions are stored as copies in the *writer's home* (`files_versions/Archive/...`), and Alice and Bob see different version lists (C5a). Trash entries sit in Alice's personal trash. A trash restore creates a **new document id**, so the history is not linked to the retracted one. |
+| 8 | Failures and recovery | **Confirmed with a new finding.** | No false success on blob-store or DB write failure over WebDAV (D6, D7). **New:** after any worker crash, the file stays `423 Locked` for about 3600 s because of stale Redis locks (all D[*] tests). **New:** through the Node API, a commit that fails in `fclose()` is invisible: `fclose()` returns true and `putContent()` returns normally while nothing was committed (`tests/php/fclose_fail.php`). |
+| 9 | Bypass paths | **Confirmed for Local-based designs, not for the logical storage.** | See #1. `getLocalFile()` on the logical storage returns a temporary copy, never a blob path (`tests/php/nodeapi.php`). The preview path only used `fopen('r')`. Disabling the app removes the mount; there is no fallback mount, and listings vanish within about 1–5 s. Root and DB admins are out of scope, as the study states. |
+| 10 | Privacy-conscious removal | **Open.** | Not in scope for this probe. |
+| 11 | Performance and storage | **Open (rough indication only).** | Median PUT 10 kB: home 338 ms vs archive 349 ms; 5 MB: 356 vs 373 ms (single client, same container, basic auth dominates). Every write keeps a full blob, plus a copy in the user's `files_versions`, so storage use roughly doubles. |
+
+### Month 1 feasibility study: specific claims
+
+| Study section / claim | Verdict | Notes |
+|---|---|---|
+| §4 Custom mount is "one of the best-supported components" | **Confirmed** | `IMountProviderCollection::registerProvider()` in `boot()`. Alice and Bob get the same storage id and file id; it is stable across app disable/enable and container restart (A5/E5). Clara got 404 on her own path, on Alice's path, on SEARCH by fileid, on preview by fileid and on the versions route (A2–A4). |
+| §5 Internal namespace needed | **Confirmed** | See risk #2. App Store eligibility is still a question for the maintainers. |
+| §6 Write may return before validation; partial upload could be recorded | **Refuted for Candidate B with this design.** | In NC 34, `File::put()` passes the `Content-Length` into `writeStream($path, $stream, $size)`, so the storage can refuse before commit. Also, with `needsPartFile()=false` Nextcloud does **not** unlink the target on a size mismatch, so a storage that commits naively would keep a truncated file. |
+| §6 Candidate A vs B | **Both work.** | A leaves a `.part` node in the archive root during the upload (trace B1[ArchiveA]); B is simpler. Chunk assembly (MOVE) passes `$size=null`, but Nextcloud already checks the total before that. |
+| §7 Chunked upload table | **8 of 8 rows tested; 7 pass, 1 untested** | Complete, no final MOVE, repeated chunk, reordered, overwrite and wrong total length pass. Redis restart during assembly was not tested. |
+| §8 Optimized `Local` cross-storage paths bypass a new wrapper | **Confirmed, empirically** | `Local::canDoCrossStorageMove()` excludes ACL, access-control and encryption wrappers only, not new ones. Recommendation "prefer a logical storage based on `Common`" is confirmed: move-in goes `moveFromStorage → copyFromStorage → writeStream`, and move-out reaches the archive's `unlink`. |
+| §9 Unsupported stream modes must be rejected | **Confirmed feasible** | `a`, `r+`, `w+`, `c`, `x` return false through the Node API, and the content is unchanged. |
+| §11 Recovery model | **Confirmed in real Nextcloud** (it was Python-only before) | Same outcome table as the Python model, plus the stale-lock and stale-cache effects. |
+| §12 Cache is underestimated; same-size/same-mtime test | **Confirmed** | ETag changes and Bob sees the new bytes in normal operation (B4/E2). After a crash at after_commit the cache is stale until a scan. **New:** rebuilding the cache from authoritative state changes all file ids (E3). |
+| §13 Locking helps but is not the archive transaction | **Confirmed** | NC locks serialize concurrent PUTs, but turn them into 423s instead of queuing them. |
+| §15 PHP producer + independent verifier with shared test vectors | **Confirmed necessary** | Unicode, umlaut and emoji names agree. A name containing **U+2028 breaks agreement** (F1, F1b). Use RFC 8785 (JCS) in both, or hash a binary encoding. |
+| §15/F4 External head detects privileged rewrite | **Confirmed** | A full chain rewrite passes the internal check and is caught only against the exported head. |
+| §26 "No full Nextcloud environment could be installed" | **Resolved** | Docker works in this environment; `docker/compose.yml` + `docker/setup.sh` bring it up in about 2 minutes. |
+
+### Acceptance checklist (§17) status after this probe
+
+- **A (mount/access):** 5/5 demonstrated, with internal classes. Bob sees the archive in the normal Files web UI (`tests/results/files-ui-bob-archive.png`); note that the share action is offered there, so sharing out of the archive needs its own test.
+- **B (capture):** 8/8.
+- **C (operations):** 6/6 work. The C5 versions/trash design needs the caveats above.
+- **D (recovery):** 7/9. The cache-update crash passes only after a scan. A retry of the same operation creates a second record, because no client operation id reaches the storage (D9). A real disk full was approximated by an unwritable blob store.
+- **E (compat):** 4/5. E3 cache rebuild works, but file ids change.
+- **F (evidence):** 4/5. F1 fails on the U+2028 vector; F5 (documenting limits) is this file.
+
+Not covered: desktop or mobile sync client, real power loss and fsync durability (only SIGKILL), PostgreSQL as the evidence DB (SQLite used), Redis restart, S3, encryption, Text/Office autosave, and App Store review.
+
+## Recommendations for the application
+
+1. **Keep "custom logical storage" as plan A.** Say explicitly that observing or wrapping a Local folder is ruled out, and cite the measured bypass.
+2. **Add to Month 1:**
+   - stale-lock handling after a crash (a startup or cron reconciler that clears locks and runs the cache repair for the archive storage);
+   - a cache-reconciliation job driven by a `cache_pending` marker, rather than relying on `files:scan`;
+   - a decision on versions and trash: disable them for the archive mount, or route them to archive-owned storage;
+   - RFC 8785 test vectors that include U+2028, U+2029, non-BMP characters and NFC/NFD pairs;
+   - an explicit policy for Node API `fopen('w')`: implement `file_put_contents` and copy without it, and decide whether to reject `fopen('w')`.
+3. **Re-plan the 160 h** (rough re-allocation based on what was hard here):
+   - mount and storage skeleton 24 → 16;
+   - upload paths 28 → 18;
+   - commit and recovery 30 → 30, with lock and cache repair added;
+   - cache and sync 18 → 26, with a real desktop client and file-id stability;
+   - versions/trash and Node API semantics: new, 12;
+   - verifier 10 → 12, with canonicalization vectors.
+   Everything else unchanged.
+4. **Pin Nextcloud 34.0.x for Month 1.** Also test against 35 when it ships, because `Common`, `Local` and `MountPoint` are internal.
+5. **Ask the Nextcloud maintainers early** whether an App Store app that extends `OC\Files\Storage\Common` and creates `OC\Files\Mount\MountPoint` is acceptable.
+
+## Caveats
+
+This is a probe, not an implementation. It has no ACL model and no Merkle tree or timestamps, and it uses SQLite with a single node. Durability of `rename` plus `fsync` under power loss was not tested. The results above are from one fresh run (`tests/run_all.sh`), plus one rerun of A5/E5 after fixing a test-harness check.
