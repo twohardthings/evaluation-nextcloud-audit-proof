@@ -14,7 +14,7 @@
     ],
     [
      "1",
-     "3598"
+     "3597"
     ]
    ],
    "after_crash": {
@@ -22,7 +22,7 @@
     "archive_size": 500,
     "nc_cache_size": 500,
     "dav_size": "500",
-    "dav_etag": "5c9f1191bba9437d3059",
+    "dav_etag": "de8bf7810a395a9d0a1f",
     "get_status": 200,
     "get_digest": "44253443e7a5",
     "get_len": 500,
@@ -42,7 +42,7 @@
     "archive_size": 500,
     "nc_cache_size": 500,
     "dav_size": "500",
-    "dav_etag": "5c9f1191bba9437d3059",
+    "dav_etag": "de8bf7810a395a9d0a1f",
     "get_status": 200,
     "get_digest": "44253443e7a5",
     "get_len": 500,
@@ -61,12 +61,12 @@
    "get_while_locked": 423,
    "stale_locks_value_ttl": [
     [
-     "\"exclusive\"",
+     "1",
      "3598"
     ],
     [
-     "1",
-     "3598"
+     "\"exclusive\"",
+     "3597"
     ]
    ],
    "after_crash": {
@@ -74,7 +74,7 @@
     "archive_size": 500,
     "nc_cache_size": 500,
     "dav_size": "500",
-    "dav_etag": "98eed36cbedccc51fa60",
+    "dav_etag": "4d29d9edf50ec0ecd535",
     "get_status": 200,
     "get_digest": "44253443e7a5",
     "get_len": 500,
@@ -94,7 +94,7 @@
     "archive_size": 500,
     "nc_cache_size": 500,
     "dav_size": "500",
-    "dav_etag": "98eed36cbedccc51fa60",
+    "dav_etag": "4d29d9edf50ec0ecd535",
     "get_status": 200,
     "get_digest": "44253443e7a5",
     "get_len": 500,
@@ -113,12 +113,12 @@
    "get_while_locked": 423,
    "stale_locks_value_ttl": [
     [
-     "\"exclusive\"",
+     "1",
      "3598"
     ],
     [
-     "1",
-     "3596"
+     "\"exclusive\"",
+     "3598"
     ]
    ],
    "after_crash": {
@@ -126,7 +126,7 @@
     "archive_size": 500,
     "nc_cache_size": 500,
     "dav_size": "500",
-    "dav_etag": "25c69fb0910e219c19f0",
+    "dav_etag": "9c56b2b179316be75d5f",
     "get_status": 200,
     "get_digest": "44253443e7a5",
     "get_len": 500,
@@ -146,7 +146,7 @@
     "archive_size": 500,
     "nc_cache_size": 500,
     "dav_size": "500",
-    "dav_etag": "25c69fb0910e219c19f0",
+    "dav_etag": "9c56b2b179316be75d5f",
     "get_status": 200,
     "get_digest": "44253443e7a5",
     "get_len": 500,
@@ -165,12 +165,12 @@
    "get_while_locked": 423,
    "stale_locks_value_ttl": [
     [
-     "\"exclusive\"",
+     "1",
      "3598"
     ],
     [
-     "1",
-     "3596"
+     "\"exclusive\"",
+     "3598"
     ]
    ],
    "after_crash": {
@@ -178,7 +178,7 @@
     "archive_size": 600,
     "nc_cache_size": 500,
     "dav_size": "500",
-    "dav_etag": "888a973e587aa650f281",
+    "dav_etag": "77ea398142472052f9aa",
     "get_status": 200,
     "get_digest": "4093753857e8",
     "get_len": 600,
@@ -198,7 +198,7 @@
     "archive_size": 600,
     "nc_cache_size": 600,
     "dav_size": "600",
-    "dav_etag": "ab764b69e078d6c41919",
+    "dav_etag": "31f80e91079f6d487b2f",
     "get_status": 200,
     "get_digest": "4093753857e8",
     "get_len": 600,
@@ -219,7 +219,7 @@
     "archive_size": 4,
     "nc_cache_size": 4,
     "dav_size": "4",
-    "dav_etag": "da325b0ed592923134b5",
+    "dav_etag": "82631629e6105b62cb84",
     "get_status": 200,
     "get_digest": "14e0ffdc8215",
     "get_len": 4,
@@ -240,7 +240,7 @@
    "log": [
     [
      "retract",
-     "iofail-c8c0ac.txt"
+     "iofail-d520eb.txt"
     ]
    ],
    "state": {
@@ -276,7 +276,7 @@
     "archive_size": 4,
     "nc_cache_size": 4,
     "dav_size": "4",
-    "dav_etag": "f64fdafc8052478bb351",
+    "dav_etag": "ebfd58329f26e63607d5",
     "get_status": 200,
     "get_digest": "14e0ffdc8215",
     "get_len": 4,
@@ -296,7 +296,7 @@
     "archive_size": 4,
     "nc_cache_size": 4,
     "dav_size": "4",
-    "dav_etag": "1f396f4d932722f4d298",
+    "dav_etag": "2d71bcfc134bd2be5525",
     "get_status": 200,
     "get_digest": "14e0ffdc8215",
     "get_len": 4,
@@ -317,7 +317,7 @@
     "204",
     "204",
     "204",
-    "204",
+    "423",
     "423",
     "423",
     "423",
@@ -331,21 +331,21 @@
     "423",
     "423"
    ],
-   "log_records": 8,
-   "success_responses": 8,
+   "log_records": 7,
+   "success_responses": 7,
    "final": {
-    "archive_digest": "7cf9c200978c",
-    "archive_size": 380,
-    "nc_cache_size": 380,
-    "dav_size": "380",
-    "dav_etag": "dbcdb7bc5d998824437d",
+    "archive_digest": "69a5553785ef",
+    "archive_size": 370,
+    "nc_cache_size": 370,
+    "dav_size": "370",
+    "dav_etag": "1c159ea79e0ca8d36dbe",
     "get_status": 200,
-    "get_digest": "7cf9c200978c",
-    "get_len": 380,
+    "get_digest": "69a5553785ef",
+    "get_len": 370,
     "get_content_length_hdr": "35"
    },
    "verifier": {
-    "records": 46,
+    "records": 45,
     "errors": []
    }
   }

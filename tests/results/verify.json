@@ -16,7 +16,7 @@
     "quote-\"-only.txt": true,
     "ls\u2028sep.txt": true
    },
-   "records": 217,
+   "records": 216,
    "errors": []
   }
  },
@@ -29,6 +29,18 @@
     "vec-\"q\"-back\\slash.txt"
    ],
    "errors": []
+  }
+ },
+ {
+  "id": "F7",
+  "title": "Verifier tolerates an unreferenced blob vanishing mid-run and still reports a referenced one",
+  "verdict": "PASS",
+  "evidence": {
+   "unreferenced_errors": [],
+   "referenced_errors": [
+    "seq 1: content 2cf24dba5fb0 not found in blob store",
+    "current 'shared-c3692b.txt': blob missing"
+   ]
   }
  },
  {
@@ -49,7 +61,7 @@
   "evidence": {
    "new_errors": [
     "seq 1: content 2cf24dba5fb0 not found in blob store",
-    "current 'shared-44250c.txt': blob content altered"
+    "current 'shared-c3692b.txt': blob content altered"
    ]
   }
  },
@@ -62,8 +74,8 @@
    "deleted_detected": true,
    "new_errors": [
     "current 'Beschluss-\u00dc-\u00df.txt': stored size 19 != blob length 15",
-    "current 'Beschluss-\u00dc-\u00df.txt': pointer ('d3b43cd5c7b8be01', 'ab5b895b584d6b884794bc7ca493a97772646a5876c6b107541cebfccabd36a0', 19) does not match log replay ('d3b43cd5c7b8be01', '766718c6d41616d749549c96a1dd8f5d7d20d5e80829d6c72e439e29ccc23a34', 19)",
-    "current 'amount-44250c.txt': pointer None does not match log replay ('f0a2f2c7c9eca0e6', '231c117226dfb958e3d923d181a59936929faf40e2d95290bdaf4d8b4c961e72', 15)"
+    "current 'Beschluss-\u00dc-\u00df.txt': pointer ('0a690b52b2d5bf53', 'ab5b895b584d6b884794bc7ca493a97772646a5876c6b107541cebfccabd36a0', 19) does not match log replay ('0a690b52b2d5bf53', '766718c6d41616d749549c96a1dd8f5d7d20d5e80829d6c72e439e29ccc23a34', 19)",
+    "current 'amount-c3692b.txt': pointer None does not match log replay ('e6f59e5e7f5ca5fb', '231c117226dfb958e3d923d181a59936929faf40e2d95290bdaf4d8b4c961e72', 15)"
    ]
   }
  },
@@ -74,7 +86,7 @@
   "evidence": {
    "new_errors": [
     "current 'Beschluss-\u00dc-\u00df.txt': stored size 20 != blob length 19",
-    "current 'Beschluss-\u00dc-\u00df.txt': pointer ('d3b43cd5c7b8be01', '766718c6d41616d749549c96a1dd8f5d7d20d5e80829d6c72e439e29ccc23a34', 20) does not match log replay ('d3b43cd5c7b8be01', '766718c6d41616d749549c96a1dd8f5d7d20d5e80829d6c72e439e29ccc23a34', 19)"
+    "current 'Beschluss-\u00dc-\u00df.txt': pointer ('0a690b52b2d5bf53', '766718c6d41616d749549c96a1dd8f5d7d20d5e80829d6c72e439e29ccc23a34', 20) does not match log replay ('0a690b52b2d5bf53', '766718c6d41616d749549c96a1dd8f5d7d20d5e80829d6c72e439e29ccc23a34', 19)"
    ]
   }
  },
@@ -85,7 +97,7 @@
   "evidence": {
    "internal_check_errors": [],
    "against_external_head": [
-    "external checkpoint seq 217 not in chain (history rewritten or truncated)"
+    "external checkpoint seq 216 not in chain (history rewritten or truncated)"
    ],
    "forged_seq": 2,
    "meaning": "internal chain alone cannot detect a full rewrite; the externally retained head does"

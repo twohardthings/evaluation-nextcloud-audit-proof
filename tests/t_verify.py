@@ -54,6 +54,18 @@ def main():
            "PASS" if not r1["errors"] and VEC_NAME in vec_logged else "FAIL",
            {"logged_paths": vec_logged, "errors": r1["errors"][:5]})
     # F6: a checkpoint exported from an empty archive (seq 0, zero hash) is accepted then and after later writes
+    # F7: a blob that disappears between enumeration and reading (dangling link) is tolerated when
+    # unreferenced, and reported as missing when the snapshot references it
+    g = td / "t7"; shutil.copytree(a, g)
+    os.symlink(g / "blobs" / "does-not-exist", g / "blobs" / "rolled-back")
+    r7a = V.verify(g, A)
+    db = sqlite3.connect(g / "state.db"); rb, = db.execute("SELECT blob FROM nodes WHERE type='file' AND partial=0 AND size>0 LIMIT 1").fetchone(); db.close()
+    os.chmod(g / "blobs" / rb, 0o644); (g / "blobs" / rb).unlink(); os.symlink(g / "blobs" / "does-not-exist", g / "blobs" / rb)
+    r7b = V.verify(g, A)
+    new7b = [e for e in r7b["errors"] if e not in set(res["errors"])]
+    record("F7", "Verifier tolerates an unreferenced blob vanishing mid-run and still reports a referenced one",
+           "PASS" if set(r7a["errors"]) == set(res["errors"]) and any("blob missing" in e for e in new7b) else "FAIL",
+           {"unreferenced_errors": [e for e in r7a["errors"] if e not in set(res["errors"])][:3], "referenced_errors": new7b[:3]})
     record("F6", "Checkpoint exported from an empty archive (seq 0) verifies before and after later records",
            "PASS" if genesis == "0:" + "0" * 64 and not r0b["errors"] and not r1["errors"] and r1["records"] >= 1 else "FAIL",
            {"genesis": genesis, "errors_at_0": r0b["errors"][:3], "errors_after_write": r1["errors"][:3], "records_after": r1["records"]})

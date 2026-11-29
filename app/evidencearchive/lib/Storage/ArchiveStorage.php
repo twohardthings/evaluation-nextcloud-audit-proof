@@ -356,7 +356,32 @@ class ArchiveStorage extends Common implements IReliableEtagStorage {
 
 	public function file_put_contents(string $path, mixed $data): int|float|false {
 		$this->t('file_put_contents', $path);
-		return parent::file_put_contents($path, $data);
+		// Not via Common::file_put_contents(): that goes through fopen('w') + fclose(), and PHP ignores a
+		// stream's close result, so a failed commit would be reported as success (Node API putContent).
+		// Returning false here makes File::putContent() throw, without any change to Nextcloud.
+		if (!is_string($data) && !is_resource($data)) {
+			return false;
+		}
+		// always hand writeStream() a private copy: it closes its input, and a caller's resource must stay open
+		$stream = fopen('php://temp', 'w+b');
+		$size = is_string($data) ? fwrite($stream, $data) : stream_copy_to_stream($data, $stream);
+		// a short write (temp space or file-size limit) must not become the "expected" size of the commit
+		// For a resource, feof() alone is not enough: stream_copy_to_stream() on a plain file can copy everything
+		// without setting EOF, so probe for one more byte (none left = complete).
+		$complete = is_string($data) ? $size === strlen($data)
+			: ($size !== false && (feof($data) || (fread($data, 1) === '' && feof($data))));
+		if (!$complete) {
+			$this->t('file_put_contents_failed', $path, ['e' => 'incomplete staging copy']);
+			fclose($stream);
+			return false;
+		}
+		rewind($stream);
+		try {
+			return $this->writeStream($path, $stream, $size);
+		} catch (\Throwable $e) {
+			$this->t('file_put_contents_failed', $path, ['e' => $e->getMessage()]);
+			return false;
+		}
 	}
 
 	// ------------------------------------------------------------- mutation
